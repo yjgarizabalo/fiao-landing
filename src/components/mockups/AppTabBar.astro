@@ -1,0 +1,42 @@
+---
+/**
+ * Barra de pestañas de la app, para el pie de las pantallas de PhoneFrame.
+ * Modo tendero: Inicio · Clientes · Negocios · Perfil. Modo cliente: Mi cuenta ·
+ * Movimientos · Perfil (los mismos nombres de app/(app)/(tabs) y (client)).
+ */
+import Icon from "@/components/ui/Icon.astro";
+import type { IconName } from "@/lib/icons";
+
+export interface Props {
+  mode: "merchant" | "client";
+}
+
+const tabs: Record<Props["mode"], { icon: IconName; label: string }[]> = {
+  merchant: [
+    { icon: "home", label: "Inicio" },
+    { icon: "people-outline", label: "Clientes" },
+    { icon: "storefront-outline", label: "Negocios" },
+    { icon: "person", label: "Perfil" },
+  ],
+  client: [
+    { icon: "wallet-outline", label: "Mi cuenta" },
+    { icon: "receipt-outline", label: "Movimientos" },
+    { icon: "person", label: "Perfil" },
+  ],
+};
+
+const { mode } = Astro.props;
+---
+
+<div class="mt-auto flex items-start justify-around border-t border-border bg-surface px-3 pt-2.5 pb-7">
+  {
+    tabs[mode].map((tab, index) => (
+      <span class={`flex min-w-16 flex-col items-center gap-1 ${index === 0 ? "text-brand-500" : "text-ink-400"}`}>
+        <span class={`inline-flex h-8 w-14 items-center justify-center rounded-pill ${index === 0 ? "bg-brand-50" : ""}`}>
+          <Icon name={tab.icon} size={21} />
+        </span>
+        <span class="text-[12px] font-semibold">{tab.label}</span>
+      </span>
+    ))
+  }
+</div>

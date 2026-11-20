@@ -21,7 +21,7 @@ const dark = tone === "dark";
 ---
 
 <div class={`flex max-w-2xl flex-col gap-4 ${alignClass} ${className}`} data-reveal>
-  {eyebrow && <span class={`eyebrow ${dark ? "text-brand-300" : "text-brand-text"}`}>{eyebrow}</span>}
+  {eyebrow && <span class={`eyebrow ${dark ? "text-lime-500" : "text-brand-text"}`}>{eyebrow}</span>}
   <h2 id={id} class={`text-section font-extrabold ${dark ? "!text-white" : ""}`}>{title}</h2>
-  {description && <p class={`text-lead ${dark ? "text-white/75" : "text-text-muted"}`}>{description}</p>}
+  {description && <p class={`text-lead ${dark ? "text-white/80" : "text-text-muted"}`}>{description}</p>}
 </div>

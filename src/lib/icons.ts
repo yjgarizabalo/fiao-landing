@@ -1,6 +1,6 @@
 /**
  * Íconos de Ionicons 7 (licencia MIT, https://ionic.io/ionicons) — el mismo set que usa
- * fiao-mobil vía @expo/vector-icons, para que un ícono de la web sea idéntico al de la app.
+ * appuntao-mobil vía @expo/vector-icons, para que un ícono de la web sea idéntico al de la app.
  *
  * Se incrustan como SVG en línea (sin paquete ni isla de React): cada ícono cuesta unos
  * cientos de bytes y solo viaja el que se usa. Generado desde ionicons@7.4.0/dist/svg;

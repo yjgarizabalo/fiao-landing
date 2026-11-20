@@ -1,0 +1,128 @@
+---
+/**
+ * /terminos — Términos y Condiciones y Política de Tratamiento de Datos Personales.
+ *
+ * La app enlaza aquí desde el registro y el perfil, así que esta URL no puede romperse.
+ * El contenido sale de src/data/legal.ts (copia literal del documento de la app). Índice
+ * fijo a la izquierda en escritorio; en móvil, un desplegable al inicio.
+ */
+import Layout from "@/layouts/Layout.astro";
+import Icon from "@/components/ui/Icon.astro";
+import IconBubble from "@/components/ui/IconBubble.astro";
+import { TERMS } from "@/data/legal";
+
+const anchor = (number: string) => `clausula-${number}`;
+const tocLinkClass =
+  "flex gap-2 rounded-lg px-2 py-1.5 text-body text-text-muted transition-colors hover:bg-brand-50 hover:text-brand-text";
+const description =
+  "Términos y Condiciones de uso de appuntao y su Política de Tratamiento de Datos Personales, vigentes desde el " +
+  `${TERMS.effectiveFrom}.`;
+---
+
+<Layout title="Términos y condiciones" description={description}>
+  <article aria-labelledby="terminos-title">
+    <header class="bg-bg">
+      <div class="container flex flex-col gap-4 py-14 sm:py-20">
+        <span class="eyebrow text-brand-text">Legal</span>
+        <h1 id="terminos-title" class="max-w-3xl text-section font-extrabold">{TERMS.title}</h1>
+        <p class="flex flex-wrap items-center gap-x-4 gap-y-2 text-body text-text-muted">
+          <span class="inline-flex items-center gap-1.5">
+            <Icon name="calendar-outline" size={16} />
+            Vigente desde el {TERMS.effectiveFrom}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <Icon name="document-text-outline" size={16} />
+            Versión {TERMS.version}
+          </span>
+        </p>
+      </div>
+    </header>
+
+    <div class="container grid gap-10 py-12 sm:py-16 lg:grid-cols-[17rem_1fr] lg:gap-16">
+      <!-- Índice: desplegable en móvil, columna fija en escritorio. -->
+      <nav aria-label="Contenido del documento" class="lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto">
+        <details class="toc group rounded-2xl border border-border bg-surface lg:hidden">
+          <summary class="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-title-3 font-semibold text-text-strong">
+            Contenido ({TERMS.sections.length} cláusulas)
+            <Icon name="chevron-down" size={18} class="text-text-subtle transition-transform group-open:rotate-180" />
+          </summary>
+          <ol class="flex flex-col gap-0.5 px-3 pb-4">
+            {
+              TERMS.sections.map((section) => (
+                <li>
+                  <a href={`#${anchor(section.number)}`} class={tocLinkClass}>
+                    <span class="tabular w-6 shrink-0 text-right font-semibold text-text-subtle">{section.number}.</span>
+                    {section.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </details>
+        <div class="hidden lg:block">
+          <p class="pb-3 text-title-3 font-semibold text-text-strong">Contenido</p>
+          <ol class="flex flex-col gap-0.5">
+            {
+              TERMS.sections.map((section) => (
+                <li>
+                  <a href={`#${anchor(section.number)}`} class={tocLinkClass}>
+                    <span class="tabular w-6 shrink-0 text-right font-semibold text-text-subtle">{section.number}.</span>
+                    {section.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </nav>
+
+      <div class="legal flex max-w-3xl flex-col gap-10">
+        {
+          TERMS.sections.map((section) => (
+            <section id={anchor(section.number)} aria-labelledby={`${anchor(section.number)}-title`} class="scroll-mt-28">
+              <h2 id={`${anchor(section.number)}-title`} class="text-title-2 font-bold">
+                <span class="tabular text-brand-text">{section.number}.</span> {section.title}
+              </h2>
+              <div class="mt-4 flex flex-col gap-4">
+                {section.blocks.map((block) =>
+                  block.kind === "text" ? (
+                    <p class="text-body-lg leading-7 text-text">{block.text}</p>
+                  ) : (
+                    <ul class="flex flex-col gap-2 pl-1">
+                      {block.items.map((item) => (
+                        <li class="flex gap-3 text-body-lg leading-7 text-text">
+                          <span class="mt-[0.7rem] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ),
+                )}
+              </div>
+            </section>
+          ))
+        }
+
+        <aside class="flex items-start gap-4 rounded-2xl border border-border bg-bg p-6" aria-label="Contacto">
+          <IconBubble icon="mail-outline" />
+          <div class="flex flex-col gap-1">
+            <p class="text-title-3 font-semibold text-text-strong">{TERMS.contact.name}</p>
+            <p class="text-body text-text-muted">{TERMS.contact.tagline}</p>
+            <a
+              href={`mailto:${TERMS.contact.email}`}
+              class="mt-1 self-start text-body font-semibold text-brand-text underline decoration-brand-200 underline-offset-4 hover:decoration-brand-text"
+            >
+              {TERMS.contact.email}
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .toc summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

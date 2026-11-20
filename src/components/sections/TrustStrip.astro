@@ -1,18 +1,26 @@
 ---
 /**
- * Franja de confianza (patrón de tyba: justo debajo del hero). Solo hechos verificables
- * del producto — ver el comentario de trustStripItems en src/data/landing.ts.
+ * Franja de confianza justo debajo del héroe: resuelve el "¿esto es serio?" apenas se
+ * termina de leer el titular. Solo hechos verificables del producto.
  */
 import IconBubble from "@/components/ui/IconBubble.astro";
-import { trustStripItems } from "@/data/landing";
+import type { TrustItem } from "@/data/types";
+
+export interface Props {
+  items: TrustItem[];
+  /** Título accesible de la franja (no se ve). */
+  label: string;
+}
+
+const { items, label } = Astro.props;
 ---
 
-<section aria-labelledby="confianza-title" class="py-12 sm:py-16">
-  <h2 id="confianza-title" class="sr-only">Lo básico que tienes que saber de fiao</h2>
+<section aria-labelledby="confianza-title" class="pt-14 pb-6 sm:pt-20 sm:pb-8">
+  <h2 id="confianza-title" class="sr-only">{label}</h2>
   <div class="container">
     <ul class="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
       {
-        trustStripItems.map((item) => (
+        items.map((item) => (
           <li class="flex items-start gap-4" data-reveal>
             <IconBubble icon={item.icon} />
             <div class="flex flex-col gap-1">

@@ -11,7 +11,7 @@
  */
 import Icon from "@/components/ui/Icon.astro";
 import IconBubble from "@/components/ui/IconBubble.astro";
-import { iosSoonModalContent as m } from "@/data/landing";
+import { iosSoonModalContent as m } from "@/data/site";
 ---
 
 <dialog id="ios-soon-modal" class="ios-modal" aria-labelledby="ios-modal-title" aria-describedby="ios-modal-desc">
@@ -84,7 +84,7 @@ import { iosSoonModalContent as m } from "@/data/landing";
     background: var(--color-ink-300);
   }
   .ios-modal::backdrop {
-    background: rgb(11 15 20 / 0.6);
+    background: rgb(10 23 54 / 0.6);
     backdrop-filter: blur(4px);
   }
   :global(html:has(.ios-modal[open])) {

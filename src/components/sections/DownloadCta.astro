@@ -1,0 +1,53 @@
+---
+/**
+ * CTA final (#descargar): bloque oscuro con el degradado de los héroes de la app (azul
+ * casi negro → azul de la libreta), badges de las tiendas y una pieza de la app (slot).
+ * Es el destino de los botones "Descargar" cuando no hay JavaScript para abrir el modal.
+ */
+import StoreBadges from "@/components/ui/StoreBadges.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { availabilityNote } from "@/data/site";
+import type { DownloadCtaContent } from "@/data/types";
+
+export interface Props {
+  content: DownloadCtaContent;
+}
+
+const { content } = Astro.props;
+---
+
+<section id="descargar" aria-labelledby="descargar-title" class="defer-render py-16 sm:py-24">
+  <div class="container">
+    <div class="relative isolate overflow-hidden rounded-[32px] bg-hero-gradient-wide px-6 py-12 sm:px-12 sm:py-16 lg:rounded-[40px] lg:px-16">
+      <div
+        class="pointer-events-none absolute -z-10 -right-24 -bottom-24 h-[420px] w-[420px] rounded-full bg-brand-500/35 blur-[110px]"
+        aria-hidden="true"
+      >
+      </div>
+      <div
+        class="pointer-events-none absolute -z-10 -left-16 -top-20 h-[260px] w-[260px] rounded-full bg-lime-500/10 blur-[90px]"
+        aria-hidden="true"
+      >
+      </div>
+
+      <div class="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+        <div class="flex min-w-0 flex-col items-start gap-6" data-reveal>
+          <span class="eyebrow text-lime-500">{content.eyebrow}</span>
+          <h2 id="descargar-title" class="max-w-[16ch] text-section font-extrabold !text-white">
+            {content.headline}
+          </h2>
+          <p class="max-w-md text-lead text-white/80">{content.subheadline}</p>
+          <StoreBadges on="dark" size="responsive" class="pt-2" />
+          <p class="inline-flex items-center gap-2 text-body font-medium text-white/80">
+            <Icon name="checkmark-circle" size={18} class="text-lime-500" />
+            {availabilityNote}
+          </p>
+        </div>
+
+        <div class="relative mx-auto mb-10 w-full min-w-0 max-w-[360px] sm:mb-6" aria-hidden="true" data-reveal>
+          <slot />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

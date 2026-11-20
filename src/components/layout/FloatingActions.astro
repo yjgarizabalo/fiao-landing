@@ -1,7 +1,7 @@
 ---
 /**
  * Acciones flotantes (esquina inferior derecha):
- *  1. "Descarga la app": píldora verde como el Fab de fiao-mobil (src/ui/Fab.tsx). Aparece
+ *  1. "Descarga la app": píldora azul como el Fab de appuntao-mobil (src/ui/Fab.tsx). Aparece
  *     al pasar el hero y abre el modal con el QR y los badges de las tiendas.
  *  2. WhatsApp: botón circular. Aún no hay línea abierta, así que no enlaza a un chat;
  *     al tocarlo muestra un globo con el aviso "pronto estaremos por WhatsApp".
@@ -14,7 +14,8 @@
 import Icon from "@/components/ui/Icon.astro";
 import IconBubble from "@/components/ui/IconBubble.astro";
 import StoreBadges from "@/components/ui/StoreBadges.astro";
-import { downloadModalContent as modal, whatsappContact } from "@/data/landing";
+import { downloadModalContent as modal, whatsappContact } from "@/data/site";
+import Logo from "@/components/ui/Logo.astro";
 import { buildQr } from "@/lib/qr-code";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -28,7 +29,7 @@ const qr = buildQr(absoluteUrl("/descargar"));
   <button
     type="button"
     id="download-fab"
-    class="download-fab press inline-flex h-12 items-center gap-2 rounded-pill bg-brand-500 pr-4 pl-3.5 text-body font-bold sm:h-14 sm:pr-5 sm:pl-4 text-ink-900 shadow-lg hover:bg-brand-400"
+    class="download-fab press inline-flex h-12 items-center gap-2 rounded-pill bg-brand-500 pr-4 pl-3.5 text-body font-bold text-white shadow-lg hover:bg-brand-600 sm:h-14 sm:pr-5 sm:pl-4"
     data-open-download
     aria-haspopup="dialog"
     aria-controls="download-modal"
@@ -98,23 +99,19 @@ const qr = buildQr(absoluteUrl("/descargar"));
               aria-label={modal.qrAlt}
               shape-rendering="crispEdges"
             >
-              <path d={qr.path} fill="#0B0F14" />
+              <path d={qr.path} fill="#0A1736" />
               {qr.finders.map(([x, y]) => (
                 <g>
-                  <rect x={x + 0.5} y={y + 0.5} width="6" height="6" rx="1.6" fill="none" stroke="#0B0F14" stroke-width="1" />
-                  <rect x={x + 2} y={y + 2} width="3" height="3" rx="0.8" fill="#0B0F14" />
+                  <rect x={x + 0.5} y={y + 0.5} width="6" height="6" rx="1.6" fill="none" stroke="#0A1736" stroke-width="1" />
+                  <rect x={x + 2} y={y + 2} width="3" height="3" rx="0.8" fill="#0066FF" />
                 </g>
               ))}
             </svg>
           ) : null
         }
-        <!-- Asterisco de fiao en el centro del código (el nivel H tolera este logo). -->
-        <span class="absolute inset-0 m-auto inline-flex h-11 w-11 items-center justify-center rounded-[12px] bg-white" aria-hidden="true">
-          <span class="inline-flex h-9 w-9 items-center justify-center rounded-[10px] bg-ink-900 text-brand-500">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-              <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" />
-            </svg>
-          </span>
+        <!-- Isotipo de appuntao en el centro del código (el nivel H tolera este logo). -->
+        <span class="absolute inset-0 m-auto inline-flex h-12 w-12 items-center justify-center rounded-[12px] bg-white" aria-hidden="true">
+          <Logo tone="mark" height={40} class="h-10 w-10" />
         </span>
       </div>
       <figcaption class="inline-flex items-center gap-1.5 text-caption font-medium text-text-muted">
@@ -133,7 +130,7 @@ const qr = buildQr(absoluteUrl("/descargar"));
     <StoreBadges class="justify-center" />
 
     <p class="inline-flex items-center gap-2 text-body text-text-muted">
-      <Icon name="checkmark-circle" size={16} class="text-brand-500" />
+      <Icon name="checkmark-circle" size={16} class="text-success-500" />
       {modal.availabilityNote}
     </p>
   </div>
@@ -277,7 +274,7 @@ const qr = buildQr(absoluteUrl("/descargar"));
     }
   }
   .download-modal::backdrop {
-    background: rgb(11 15 20 / 0.6); /* overlay de la app */
+    background: rgb(10 23 54 / 0.6); /* overlay de la app */
     backdrop-filter: blur(4px);
   }
   :global(html:has(.download-modal[open])) {
@@ -365,7 +362,7 @@ const qr = buildQr(absoluteUrl("/descargar"));
     modal.addEventListener("click", (event) => {
       if (event.target === modal) modal.close();
     });
-    // Elegir una tienda cierra el modal (mientras no haya URL, lleva a #descargar).
+    // Elegir una tienda cierra el modal.
     modal.addEventListener("click", (event) => {
       if ((event.target as HTMLElement).closest("a")) modal.close();
     });

@@ -1,0 +1,138 @@
+---
+/**
+ * Catálogo de funciones con filtro por categoría: el patrón de nequi.com.co/negocios
+ * (chips de categoría encima de una grilla de tarjetas con etiqueta de tipo).
+ *
+ * Mejora progresiva: sin JavaScript se ven todas las tarjetas y los chips no aparecen
+ * (llevan `hidden` hasta que el script los activa). Con JavaScript, cada chip es un
+ * botón con aria-pressed y un aviso en vivo dice cuántas funciones quedan a la vista.
+ */
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import IconBubble from "@/components/ui/IconBubble.astro";
+import Badge from "@/components/ui/Badge.astro";
+import type { CatalogCategory, CatalogItem, SectionIntro } from "@/data/types";
+
+export interface Props {
+  id: string;
+  intro: SectionIntro;
+  categories: CatalogCategory[];
+  items: CatalogItem[];
+}
+
+const { id, intro, categories, items } = Astro.props;
+const labelOf = (key: string) => categories.find((category) => category.key === key)?.label ?? key;
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class="defer-render bg-bg py-16 sm:py-24">
+  <div class="container flex flex-col gap-10 sm:gap-12">
+    <SectionHeading id={`${id}-title`} eyebrow={intro.eyebrow} title={intro.title} description={intro.description} />
+
+    <div class="catalog flex flex-col gap-8" data-catalog>
+      <div class="flex flex-col items-center gap-3" data-catalog-controls hidden>
+        <div class="-mx-5 flex max-w-[100vw] gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0" role="group" aria-label="Filtrar funciones por categoría">
+          <button type="button" class="catalog-chip press" data-filter="all" aria-pressed="true">Todas</button>
+          {
+            categories.map((category) => (
+              <button type="button" class="catalog-chip press" data-filter={category.key} aria-pressed="false">
+                {category.label}
+              </button>
+            ))
+          }
+        </div>
+        <p class="sr-only" role="status" data-catalog-status></p>
+      </div>
+
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          items.map((item) => (
+            <li class="catalog-card flex flex-col gap-4 rounded-2xl border border-border bg-surface p-6" data-category={item.category}>
+              <div class="flex items-start justify-between gap-3">
+                <IconBubble icon={item.icon} />
+                <Badge tone="neutral" size="sm">{labelOf(item.category)}</Badge>
+              </div>
+              <h3 class="text-title-3 font-bold">{item.title}</h3>
+              <p class="text-body-lg text-text-muted">{item.description}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .catalog-chip {
+    flex-shrink: 0;
+    height: 2.75rem;
+    padding: 0 1.125rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--text-body);
+    font-weight: 600;
+    transition:
+      background-color var(--duration-fast) var(--ease-snappy),
+      border-color var(--duration-fast) var(--ease-snappy),
+      color var(--duration-fast) var(--ease-snappy);
+  }
+  .catalog-chip:hover {
+    border-color: var(--color-brand-300);
+    color: var(--color-brand-text);
+  }
+  .catalog-chip[aria-pressed="true"] {
+    border-color: var(--color-brand-500);
+    background: var(--color-brand-500);
+    color: #fff;
+  }
+  .catalog-card {
+    transition:
+      border-color var(--duration-fast) var(--ease-snappy),
+      box-shadow var(--duration-fast) var(--ease-snappy);
+  }
+  @media (hover: hover) {
+    .catalog-card:hover {
+      border-color: var(--color-border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+  }
+  .catalog-card[data-hidden="true"] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .catalog-card[data-entering="true"] {
+      animation: ap-rise var(--duration-normal) var(--ease-snappy) both;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-catalog]").forEach((catalog) => {
+    const controls = catalog.querySelector<HTMLElement>("[data-catalog-controls]");
+    const status = catalog.querySelector<HTMLElement>("[data-catalog-status]");
+    const chips = [...catalog.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+    const cards = [...catalog.querySelectorAll<HTMLElement>("[data-category]")];
+    if (!controls || chips.length === 0) return;
+
+    controls.hidden = false;
+
+    const apply = (filter: string, chip: HTMLButtonElement) => {
+      let visible = 0;
+      for (const card of cards) {
+        const show = filter === "all" || card.dataset.category === filter;
+        card.dataset.hidden = String(!show);
+        card.dataset.entering = String(show);
+        if (show) visible += 1;
+      }
+      for (const other of chips) other.setAttribute("aria-pressed", String(other === chip));
+      if (status) {
+        const label = filter === "all" ? "todas las categorías" : chip.textContent?.trim();
+        status.textContent = `${visible} funciones de ${label}`;
+      }
+    };
+
+    for (const chip of chips) {
+      chip.addEventListener("click", () => apply(chip.dataset.filter ?? "all", chip));
+    }
+  });
+</script>

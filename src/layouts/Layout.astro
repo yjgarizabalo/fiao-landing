@@ -2,8 +2,7 @@
 /**
  * Layout base: metadatos completos (title, description, canonical, Open Graph, Twitter),
  * íconos, precarga de la fuente y el JSON-LD en un solo @graph
- * (src/lib/structured-data.ts). La home agrega los nodos de la app, FAQ y HowTo con
- * `homeSchema`.
+ * (src/lib/structured-data.ts). Cada página de audiencia agrega sus nodos con `schema`.
  */
 import "@/styles/global.css";
 import { getImage } from "astro:assets";
@@ -14,39 +13,45 @@ import FloatingActions from "@/components/layout/FloatingActions.astro";
 import IosSoonModal from "@/components/layout/IosSoonModal.astro";
 import Analytics from "@/components/layout/Analytics.astro";
 import { site, absoluteUrl } from "@/lib/seo";
-import { buildStructuredData } from "@/lib/structured-data";
-import appIcon from "@/assets/fiao-app-icon.png";
-import squareLogo from "@/assets/fiao-logo-cuadrado.png";
-import ogImageSrc from "@/assets/ogg-fiao.png";
+import { buildStructuredData, type PageSchema } from "@/lib/structured-data";
+import type { AudienceKey } from "@/data/types";
+import squareIcon from "@/assets/appuntao-icono.png";
+import ogImageSrc from "@/assets/ogg-appuntao.png";
 
 export interface Props {
-  /** Título de la página. Sin él se usa el de la home. */
+  /** Título completo, tal cual. Si no viene, se usa `title · appuntao` o el de la home. */
+  fullTitle?: string;
+  /** Título corto de la página (se le agrega " · appuntao"). */
   title?: string;
   description?: string;
   /** Para páginas que no deben indexarse, como 404. */
   noindex?: boolean;
-  /** Header blanco desde el inicio (páginas sin hero oscuro). */
-  solidHeader?: boolean;
-  /** Agrega MobileApplication, FAQPage y HowTo al JSON-LD. */
-  homeSchema?: boolean;
+  /** Audiencia de la página: pestaña activa del header y su menú. */
+  audience?: AudienceKey;
+  /** Nodos propios de la página en el JSON-LD (WebPage, app, FAQ, HowTo). */
+  schema?: PageSchema;
 }
 
-const { title, description = site.description, noindex = false, solidHeader = false, homeSchema = false } = Astro.props;
+const { fullTitle, title, description = site.description, noindex = false, audience, schema } = Astro.props;
 
-const pageTitle = title ? `${title} · ${site.name}` : site.homeTitle;
+const pageTitle = fullTitle ?? (title ? `${title} · ${site.name}` : site.homeTitle);
+
+// TODO(datos): este token es el del dominio anterior. Hay que verificar appuntao.com en
+// Google Search Console y reemplazarlo (va aquí y no en un comentario HTML, que se publicaría).
+const searchConsoleToken = "Frzsgps62t0RdlhhodWu66MEjv98C0GhnCxQxmIW-5c";
 const canonicalUrl = absoluteUrl(Astro.url.pathname);
 
 const [touchIcon, logo, ogImage] = await Promise.all([
-  getImage({ src: appIcon, width: 180, height: 180, format: "png" }),
-  getImage({ src: squareLogo, width: 512, height: 512, format: "png" }),
-  // quality activa la paleta indexada de sharp: un PNG plano como este pasa de ~730 kB a
-  // ~7 kB, clave para que WhatsApp muestre la vista previa al compartir.
+  getImage({ src: squareIcon, width: 180, height: 180, format: "png" }),
+  getImage({ src: squareIcon, width: 512, height: 512, format: "png" }),
+  // quality activa la paleta indexada de sharp: un PNG plano como este queda en pocos kB,
+  // clave para que WhatsApp muestre la vista previa al compartir.
   getImage({ src: ogImageSrc, width: site.ogImage.width, height: site.ogImage.height, format: "png", quality: 80 }),
 ]);
 
 const ogImageUrl = absoluteUrl(ogImage.src);
 
-const structuredData = buildStructuredData({ logoUrl: absoluteUrl(logo.src), ogImageUrl, home: homeSchema });
+const structuredData = buildStructuredData({ logoUrl: absoluteUrl(logo.src), ogImageUrl, page: schema });
 ---
 
 <!doctype html>
@@ -57,7 +62,7 @@ const structuredData = buildStructuredData({ logoUrl: absoluteUrl(logo.src), ogI
     <meta name="generator" content={Astro.generator} />
 
     <!-- Verificación de propiedad en Google Search Console. -->
-    <meta name="google-site-verification" content="Frzsgps62t0RdlhhodWu66MEjv98C0GhnCxQxmIW-5c" />
+    <meta name="google-site-verification" content={searchConsoleToken} />
 
     <Analytics />
 
@@ -69,13 +74,14 @@ const structuredData = buildStructuredData({ logoUrl: absoluteUrl(logo.src), ogI
     <link rel="canonical" href={canonicalUrl} />
     <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1"} />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
-    <link rel="alternate" type="text/plain" title="Resumen de fiao para asistentes de IA" href="/llms.txt" />
+    <link rel="alternate" type="text/plain" title="Resumen de appuntao para asistentes de IA" href="/llms.txt" />
 
     <meta name="application-name" content={site.name} />
     <meta name="apple-mobile-web-app-title" content={site.name} />
     <meta name="theme-color" content={site.themeColor} />
     <meta name="format-detection" content="telephone=no" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href={touchIcon.src} />
 
     <!-- Open Graph -->
@@ -108,7 +114,7 @@ const structuredData = buildStructuredData({ logoUrl: absoluteUrl(logo.src), ogI
     </script>
   </head>
   <body>
-    <Header solid={solidHeader} />
+    <Header audience={audience} />
     <main id="contenido" tabindex="-1" class="outline-none">
       <slot />
     </main>

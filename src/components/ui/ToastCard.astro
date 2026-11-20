@@ -1,8 +1,8 @@
 ---
 /**
- * ToastCard — el aviso de confirmación de fiao-mobil (src/ui/Toast.tsx) como pieza
+ * ToastCard — el aviso de confirmación de appuntao-mobil (src/ui/Toast.tsx) como pieza
  * estática: fondo ink-900, radio 16, sombra lg, ícono por tono y texto bodyStrong.
- * En la landing muestra el "momento" de la app (una deuda o un abono registrado).
+ * En el sitio muestra el "momento" de la app (una deuda o un abono registrado).
  */
 import Icon from "./Icon.astro";
 
@@ -14,7 +14,7 @@ export interface Props {
 const { tone = "success", class: className = "" } = Astro.props;
 
 const toneIcon = {
-  success: { name: "checkmark-circle", color: "text-brand-300" },
+  success: { name: "checkmark-circle", color: "text-lime-500" },
   info: { name: "help-circle-outline", color: "text-info-100" },
   error: { name: "alert-circle-outline", color: "text-danger-300" },
 } as const;

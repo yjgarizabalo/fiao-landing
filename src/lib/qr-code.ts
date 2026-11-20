@@ -2,7 +2,7 @@
  * Genera un código QR REAL y escaneable (reemplaza al antiguo de ejemplo). Corre en build,
  * no en el navegador: usa qrcode-generator (sin dependencias) para calcular la matriz y
  * devuelve el path de los módulos oscuros más la posición de los tres "ojos", que el modal
- * dibuja como SVG con las esquinas redondeadas del sistema y el asterisco de fiao al centro.
+ * dibuja como SVG con las esquinas redondeadas del sistema y el isotipo de appuntao al centro.
  *
  * Nivel de corrección de errores 'H' (~30 %): tolera el logo superpuesto en el centro sin
  * dejar de leerse. Es determinista: el mismo texto produce el mismo SVG en cada build.

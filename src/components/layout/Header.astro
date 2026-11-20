@@ -1,52 +1,95 @@
 ---
 /**
- * Header con la estructura del nav de tyba.com.co: una cápsula flotante separada de los
- * bordes (no una barra de lado a lado), con el logo y los enlaces a la izquierda y dos
- * botones píldora a la derecha (uno suave y uno sólido).
+ * Header con la estructura de nequi.com.co, en dos pisos:
  *
- * Comportamiento:
- *  - Arriba del todo la cápsula es transparente sobre el hero oscuro (logo blanco).
- *  - Al bajar se vuelve la cápsula blanca con sombra, y se queda así.
- *  - En páginas sin hero oscuro (`solid`) arranca ya blanca.
+ *  1. Franja de audiencias (azul oscuro de la marca): pestañas "Para negocios" y "Para
+ *     personas". Son páginas separadas, no un interruptor: cada una tiene su URL y su
+ *     menú. La activa lleva una barra lima (el check del logo) y aria-current="page".
+ *     A la derecha, accesos de ayuda. Se va con el scroll.
+ *  2. Barra principal blanca y fija (sticky): logo, el menú de la audiencia activa y el
+ *     botón "Descargar app". Al bajar gana sombra.
  *
  * Es HTML + un script mínimo (sin React): el menú móvil abre con aria-expanded, se
  * cierra con Esc, al tocar fuera o al elegir un enlace.
  */
-import { Image } from "astro:assets";
-import { navItems, heroContent, faqContent } from "@/data/landing";
+import { audiences, supportEmail } from "@/data/site";
+import { nav as negociosNav } from "@/data/negocios";
+import { nav as personasNav } from "@/data/personas";
+import type { AudienceKey } from "@/data/types";
 import StoreBadges from "@/components/ui/StoreBadges.astro";
 import Icon from "@/components/ui/Icon.astro";
-import logoDark from "@/assets/logo-fiao.png";
-import logoLight from "@/assets/logo-fiao-blanco.png";
+import Logo from "@/components/ui/Logo.astro";
 
 export interface Props {
-  solid?: boolean;
+  /** Audiencia de la página: marca la pestaña activa y elige el menú. */
+  audience?: AudienceKey;
 }
 
-const { solid = false } = Astro.props;
+const { audience } = Astro.props;
+
+const navItems = audience === "personas" ? personasNav : negociosNav;
+const audienceHref = audiences.find((a) => a.key === audience)?.href ?? "/";
+const helpHref = `${audienceHref === "/" ? "/" : audienceHref}#preguntas-frecuentes`;
 ---
 
-<header id="site-header" class="site-header fixed inset-x-0 top-0 z-50 pt-3 sm:pt-4 lg:pt-6" data-solid={solid ? "true" : undefined}>
+<div class="audience-bar on-dark bg-brand-800 text-white">
   <a
     href="#contenido"
-    class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-body focus:font-semibold focus:text-ink-900"
+    class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-[60] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-body focus:font-semibold focus:text-ink-900"
   >
     Saltar al contenido
   </a>
+  <div class="container flex h-10 items-stretch justify-between gap-4">
+    <nav aria-label="Elige para quién" class="-ml-3 flex items-stretch">
+      <ul class="flex items-stretch">
+        {
+          audiences.map((item) => {
+            const active = item.key === audience;
+            return (
+              <li class="flex">
+                <a
+                  href={item.href}
+                  class="audience-tab relative inline-flex items-center px-3 text-caption font-semibold"
+                  aria-current={active ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+    <ul class="hidden items-center gap-1 text-caption font-medium sm:flex">
+      <li>
+        <a href={helpHref} class="utility-link inline-flex h-8 items-center gap-1.5 rounded-pill px-3">
+          <Icon name="help-circle-outline" size={15} />
+          Ayuda
+        </a>
+      </li>
+      <li>
+        <a href={`mailto:${supportEmail}`} class="utility-link inline-flex h-8 items-center gap-1.5 rounded-pill px-3">
+          <Icon name="mail-outline" size={15} />
+          Escríbenos
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>
 
-  <div class="container">
-    <div class="header-capsule flex h-16 items-center gap-4 rounded-2xl px-4 sm:px-6 lg:h-[72px] lg:gap-10">
-      <a href="/" class="press relative flex h-11 shrink-0 items-center" aria-label="fiao, ir al inicio">
-        <Image src={logoLight} alt="" height={28} densities={[1, 2]} class="logo-light h-7 w-auto" loading="eager" />
-        <Image src={logoDark} alt="" height={28} densities={[1, 2]} class="logo-dark absolute left-0 h-7 w-auto" loading="eager" />
+<header id="site-header" class="site-header sticky top-0 z-50">
+  <div class="header-bar border-b border-transparent bg-surface/95 backdrop-blur-md">
+    <div class="container flex h-16 items-center gap-4 lg:h-[72px] lg:gap-8">
+      <a href={audienceHref} class="press relative flex h-11 shrink-0 items-center" aria-label="appuntao, ir al inicio">
+        <Logo tone="light" height={30} class="h-[26px] w-auto sm:h-[30px]" eager />
       </a>
 
       <nav aria-label="Principal" class="hidden lg:block">
-        <ul class="flex items-center gap-1 xl:gap-3">
+        <ul class="flex items-center gap-1">
           {
             navItems.map((item) => (
               <li>
-                <a href={item.href} class="nav-link inline-flex h-10 items-center rounded-pill px-3 text-[0.9375rem] font-medium">
+                <a href={item.href} class="nav-link inline-flex h-10 items-center rounded-pill px-3.5 text-[0.9375rem] font-semibold">
                   {item.label}
                 </a>
               </li>
@@ -57,147 +100,144 @@ const { solid = false } = Astro.props;
 
       <div class="ml-auto flex items-center gap-2 sm:gap-3">
         <a
-          href={`mailto:${faqContent.supportEmail}`}
-          class="btn-soft press press-button hidden h-10 items-center rounded-pill px-4 text-caption font-bold sm:inline-flex"
-        >
-          Escríbenos
-        </a>
-        <a
-          href={heroContent.primaryCta.href}
-          class="press press-button inline-flex h-9 items-center rounded-pill bg-brand-500 px-4 text-caption font-bold text-ink-900 hover:bg-brand-400 active:bg-brand-600 sm:h-10 sm:px-5"
+          href={`${audienceHref}#descargar`}
+          class="press press-button inline-flex h-10 items-center gap-2 rounded-pill bg-brand-500 px-4 text-caption font-bold text-white shadow-sm hover:bg-brand-600 active:bg-brand-700 sm:px-5 sm:text-body"
           data-open-download
           aria-haspopup="dialog"
           aria-controls="download-modal"
         >
+          <Icon name="phone-portrait-outline" size={17} class="hidden sm:block" />
           <span class="sm:hidden">Descargar</span>
           <span class="hidden sm:inline">Descargar app</span>
         </a>
         <button
           type="button"
-          class="menu-toggle press press-icon -mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full lg:hidden"
+          class="menu-toggle press press-icon -mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-text-strong hover:bg-ink-50 lg:hidden"
           aria-controls="mobile-menu"
           aria-expanded="false"
           aria-label="Abrir menú"
         >
-          <!-- Hamburguesa de líneas desiguales, como la de tyba; se cruza en X al abrir. -->
+          <!-- Hamburguesa de líneas desiguales que se cruza en X al abrir. -->
           <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
       </div>
     </div>
+  </div>
 
-    <!-- Menú móvil: tarjeta flotante bajo la cápsula, como los bottom-sheets de la app. -->
-    <div id="mobile-menu" class="lg:hidden" hidden>
-      <div class="mt-2 rounded-2xl border border-border bg-surface p-3 shadow-xl">
-        <nav aria-label="Principal móvil">
-          <ul class="flex flex-col">
-            {
-              navItems.map((item) => (
-                <li>
-                  <a
-                    href={item.href}
-                    class="press press-card flex items-center justify-between rounded-lg px-4 py-3.5 text-body-lg font-semibold text-text hover:bg-ink-50"
-                  >
-                    {item.label}
-                    <Icon name="chevron-forward" size={18} class="text-text-subtle" />
-                  </a>
-                </li>
-              ))
-            }
-            <li>
-              <a
-                href={`mailto:${faqContent.supportEmail}`}
-                class="press press-card flex items-center justify-between rounded-lg px-4 py-3.5 text-body-lg font-semibold text-text hover:bg-ink-50"
-              >
-                Escríbenos
-                <Icon name="mail-outline" size={18} class="text-text-subtle" />
-              </a>
-            </li>
-          </ul>
-        </nav>
-        <div class="mt-2 border-t border-border px-4 pt-4 pb-2">
-          <StoreBadges />
-        </div>
+  <!-- Menú móvil: tarjeta flotante bajo la barra, como los bottom-sheets de la app. -->
+  <div id="mobile-menu" class="container absolute inset-x-0 top-full lg:hidden" hidden>
+    <div class="mt-2 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-border bg-surface p-3 shadow-xl">
+      <!-- Las audiencias también aquí: al bajar, la franja de arriba ya no se ve. -->
+      <div class="grid grid-cols-2 gap-1 rounded-pill bg-ink-100 p-1" role="group" aria-label="Elige para quién">
+        {
+          audiences.map((item) => (
+            <a
+              href={item.href}
+              class={`press inline-flex h-10 items-center justify-center rounded-pill text-body font-semibold ${
+                item.key === audience ? "bg-surface text-brand-text shadow-xs" : "text-ink-600"
+              }`}
+              aria-current={item.key === audience ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </div>
+      <nav aria-label="Principal móvil" class="mt-2">
+        <ul class="flex flex-col">
+          {
+            navItems.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="press press-card flex items-center justify-between rounded-lg px-4 py-3.5 text-body-lg font-semibold text-text hover:bg-ink-50"
+                >
+                  {item.label}
+                  <Icon name="chevron-forward" size={18} class="text-text-subtle" />
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a
+              href={`mailto:${supportEmail}`}
+              class="press press-card flex items-center justify-between rounded-lg px-4 py-3.5 text-body-lg font-semibold text-text hover:bg-ink-50"
+            >
+              Escríbenos
+              <Icon name="mail-outline" size={18} class="text-text-subtle" />
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="mt-2 border-t border-border px-4 pt-4 pb-2">
+        <StoreBadges />
       </div>
     </div>
   </div>
 </header>
 
 <style>
-  /* ── Cápsula ─────────────────────────────────────────────────────────────── */
-  .header-capsule {
-    border: 1px solid transparent;
+  /* ── Franja de audiencias ────────────────────────────────────────────────── */
+  .audience-tab {
+    color: rgb(255 255 255 / 0.72); /* 7.5:1 sobre brand-800 */
+    transition: color var(--duration-fast) var(--ease-snappy);
+  }
+  .audience-tab:hover {
+    color: #fff;
+  }
+  .audience-tab[aria-current="page"] {
+    color: #fff;
+  }
+  /* Barra lima bajo la pestaña activa: el trazo del check del logo. */
+  .audience-tab::after {
+    content: "";
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--color-lime-500);
+    transform: scaleX(0);
+    transition: transform var(--duration-normal) var(--ease-snappy);
+  }
+  .audience-tab[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+  .audience-tab:not([aria-current="page"]):hover::after {
+    transform: scaleX(0.4);
+    background: rgb(255 255 255 / 0.4);
+  }
+  .utility-link {
+    color: rgb(255 255 255 / 0.72);
     transition:
-      background-color var(--duration-normal) var(--ease-snappy),
+      color var(--duration-fast) var(--ease-snappy),
+      background-color var(--duration-fast) var(--ease-snappy);
+  }
+  .utility-link:hover {
+    color: #fff;
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  /* ── Barra principal ─────────────────────────────────────────────────────── */
+  .header-bar {
+    transition:
       border-color var(--duration-normal) var(--ease-snappy),
       box-shadow var(--duration-normal) var(--ease-snappy);
   }
-
-  /* Estado transparente (arriba, sobre el hero oscuro). */
-  .site-header {
-    --focus-ring: var(--color-brand-300);
-  }
-  .logo-dark {
-    opacity: 0;
+  .site-header:is([data-scrolled="true"], [data-open="true"]) .header-bar {
+    border-color: var(--color-border);
+    box-shadow: 0 6px 24px rgb(10 23 54 / 0.07);
   }
   .nav-link {
-    color: rgb(255 255 255 / 0.85);
+    color: var(--color-text);
     transition:
       color var(--duration-fast) var(--ease-snappy),
       background-color var(--duration-fast) var(--ease-snappy);
   }
   .nav-link:hover {
-    color: #fff;
-    background: rgb(255 255 255 / 0.08);
-  }
-  .btn-soft {
-    color: #fff;
-    background: rgb(255 255 255 / 0.1);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
-  }
-  .btn-soft:hover {
-    background: rgb(255 255 255 / 0.16);
-  }
-  .menu-toggle {
-    color: #fff;
-  }
-
-  /* Estado blanco: al bajar, con el menú abierto o en páginas sin hero. */
-  .site-header:is([data-scrolled="true"], [data-open="true"], [data-solid="true"]) {
-    --focus-ring: var(--color-brand-600);
-  }
-  .site-header:is([data-scrolled="true"], [data-open="true"], [data-solid="true"]) .header-capsule {
-    background: #fff;
-    border-color: var(--color-border);
-    box-shadow: 0 6px 24px rgb(11 15 20 / 0.08), 0 1px 2px rgb(11 15 20 / 0.04);
-  }
-  .site-header:is([data-scrolled="true"], [data-open="true"], [data-solid="true"]) .logo-dark {
-    opacity: 1;
-  }
-  .site-header:is([data-scrolled="true"], [data-open="true"], [data-solid="true"]) .logo-light {
-    opacity: 0;
-  }
-  .site-header:is([data-scrolled="true"], [data-open="true"], [data-solid="true"]) .nav-link {
-    color: var(--color-text);
-  }
-  .site-header:is([data-scrolled="true"], [data-open="true"], [data-solid="true"]) .nav-link:hover {
-    color: var(--color-text-strong);
-    background: var(--color-ink-50);
-  }
-  .site-header:is([data-scrolled="true"], [data-open="true"], [data-solid="true"]) .btn-soft {
     color: var(--color-brand-text);
     background: var(--color-brand-soft);
-    box-shadow: none;
-  }
-  .site-header:is([data-scrolled="true"], [data-open="true"], [data-solid="true"]) .btn-soft:hover {
-    background: var(--color-brand-100);
-  }
-  .site-header:is([data-scrolled="true"], [data-open="true"], [data-solid="true"]) .menu-toggle {
-    color: var(--color-text-strong);
-  }
-
-  .logo-light,
-  .logo-dark {
-    transition: opacity var(--duration-normal) var(--ease-snappy);
   }
 
   /* ── Hamburguesa ─────────────────────────────────────────────────────────── */
@@ -252,10 +292,11 @@ const { solid = false } = Astro.props;
   const menu = document.getElementById("mobile-menu");
 
   if (header) {
-    // Cápsula blanca al bajar. rAF evita trabajo por cada evento de scroll.
+    // Sombra al bajar. Se mide contra la franja de audiencias (40 px): mientras se ve,
+    // la barra todavía no "flota" sobre el contenido. rAF evita trabajo por evento.
     let ticking = false;
     const update = () => {
-      header.dataset.scrolled = String(window.scrollY > 16);
+      header.dataset.scrolled = String(window.scrollY > 44);
       ticking = false;
     };
     window.addEventListener(

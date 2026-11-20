@@ -1,0 +1,36 @@
+---
+/**
+ * Chat de WhatsApp con el mensaje que deja listo appuntao (appuntao-mobil/src/core/utils/
+ * whatsapp.ts). El texto del globo llega por slot: el recordatorio del tendero
+ * (buildDebtReminder) o el aviso de pago del cliente (buildPaymentNotice). Los colores son
+ * los de WhatsApp, no los de la marca, para que se reconozca al instante.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import { initials } from "@/lib/format";
+
+export interface Props {
+  /** Con quién es el chat (el nombre que se ve arriba). */
+  contact: string;
+  status?: string;
+}
+
+const { contact, status = "en línea" } = Astro.props;
+---
+
+<div class="overflow-hidden rounded-3xl shadow-xl ring-1 ring-black/5">
+  <div class="flex items-center gap-3 bg-[#075E54] px-4 py-3 text-white">
+    <Icon name="chevron-forward" size={18} class="rotate-180 opacity-80" />
+    <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-caption font-bold">{initials(contact)}</span>
+    <div class="flex min-w-0 flex-col leading-tight">
+      <span class="truncate text-body font-semibold">{contact}</span>
+      <span class="text-caption text-white/80">{status}</span>
+    </div>
+    <Icon name="logo-whatsapp" size={20} class="ml-auto opacity-90" />
+  </div>
+  <div class="flex min-h-[260px] flex-col justify-end gap-2 bg-[#efeae2] px-4 py-5">
+    <div class="ml-auto max-w-[88%] rounded-xl rounded-tr-sm bg-[#D9FDD3] px-3.5 py-2.5 text-body text-[#111B21] shadow-xs">
+      <slot />
+      <p class="mt-1 text-right text-[11px] text-[#54656F]">9:41 ✓✓</p>
+    </div>
+  </div>
+</div>

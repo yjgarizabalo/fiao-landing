@@ -1,99 +1,81 @@
 ---
 /**
- * Footer — la estructura de tyba (marca + columnas + franja legal) con los datos reales
- * de fiao: navegación, ayuda, descarga y una aclaración honesta de qué es y qué no es
- * fiao. Las columnas sin datos (Legal, redes) no se muestran vacías: quedan como TODO.
+ * Footer con la estructura del de nequi.com.co: bloque oscuro, una columna por audiencia
+ * ("Para negocios", "Para personas"), Ayuda y Legal, la descarga de la app y una franja
+ * legal con la aclaración honesta de qué es y qué no es appuntao.
+ *
+ * TODO(datos): cuentas oficiales de redes sociales, si las hay (irían en la franja final).
  */
-import { Image } from "astro:assets";
-import { navItems, footerContent, faqContent, storeNames } from "@/data/landing";
+import { audiences, availabilityNote, footerContent, legalLinks, storeNames, supportEmail } from "@/data/site";
+import { nav as negociosNav } from "@/data/negocios";
+import { nav as personasNav } from "@/data/personas";
 import StoreBadges from "@/components/ui/StoreBadges.astro";
 import Icon from "@/components/ui/Icon.astro";
-import logo from "@/assets/logo-fiao.png";
+import Logo from "@/components/ui/Logo.astro";
 
 const year = new Date().getFullYear();
 
-const helpLinks = [
-  { label: "Preguntas frecuentes", href: "/#preguntas-frecuentes" },
-  { label: "¿Qué es fiao?", href: "/#que-es-fiao" },
-  { label: faqContent.supportEmail, href: `mailto:${faqContent.supportEmail}`, icon: "mail-outline" as const },
+const columns = [
+  { id: "footer-negocios", heading: audiences[0]!.label, links: negociosNav },
+  { id: "footer-personas", heading: audiences[1]!.label, links: personasNav },
+  {
+    id: "footer-ayuda",
+    heading: footerContent.helpHeading,
+    links: [
+      { label: "Preguntas de negocios", href: "/#preguntas-frecuentes" },
+      { label: "Preguntas de personas", href: "/personas#preguntas-frecuentes" },
+      { label: "Escríbenos", href: `mailto:${supportEmail}` },
+    ],
+  },
+  { id: "footer-legal", heading: footerContent.legalHeading, links: legalLinks },
 ];
 
-/**
- * TODO(datos): agregar Términos y condiciones y Política de privacidad cuando existan
- * (las exigen App Store y Google Play para publicar la app). Con una URL aquí, la
- * columna "Legal" aparece sola.
- */
-const legalLinks: { label: string; href: string }[] = [];
-
-/** TODO(datos): cuentas oficiales de redes sociales, si las hay. */
-const linkClass = "text-body text-text-muted transition-colors hover:text-text-strong";
+const linkClass = "text-body text-white/72 transition-colors hover:text-white";
 ---
 
-<footer class="border-t border-border bg-bg" aria-labelledby="footer-title">
-  <h2 id="footer-title" class="sr-only">Información de fiao</h2>
+<footer class="on-dark bg-ink-900 text-white" aria-labelledby="footer-title">
+  <h2 id="footer-title" class="sr-only">Información de appuntao</h2>
   <div class="container flex flex-col gap-12 py-14 sm:py-16">
-    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
-      <div class="flex flex-col gap-4">
-        <a href="/" class="press self-start" aria-label="fiao, ir al inicio">
-          <Image src={logo} alt="" height={30} densities={[1, 2]} class="h-[30px] w-auto" loading="lazy" />
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] lg:gap-8">
+      <div class="flex flex-col gap-5 sm:col-span-2 lg:col-span-1">
+        <a href="/" class="press self-start" aria-label="appuntao, ir al inicio">
+          <Logo tone="dark" height={34} class="h-[34px] w-auto" />
         </a>
-        <p class="max-w-xs text-body-lg font-semibold text-text-strong">{footerContent.tagline}</p>
-        <p class="max-w-xs text-body text-text-muted">
-          La app para llevar el fiado de tu tienda desde el celular, sin cuaderno.
-        </p>
+        <p class="max-w-xs text-title-3 font-bold !text-white">{footerContent.tagline}</p>
+        <p class="max-w-sm text-body text-white/72">{footerContent.description}</p>
+        <div class="flex flex-col gap-3 pt-1">
+          <StoreBadges on="dark" />
+          <p class="inline-flex items-center gap-2 text-caption text-white/72">
+            <Icon name="checkmark-circle" size={15} class="text-lime-500" />
+            {availabilityNote}
+          </p>
+        </div>
       </div>
-
-      <nav aria-labelledby="footer-producto" class="flex flex-col gap-4">
-        <h3 id="footer-producto" class="eyebrow text-text-muted">{footerContent.productHeading}</h3>
-        <ul class="flex flex-col gap-3">
-          {navItems.map((item) => (<li><a href={item.href} class={linkClass}>{item.label}</a></li>))}
-        </ul>
-      </nav>
-
-      <nav aria-labelledby="footer-ayuda" class="flex flex-col gap-4">
-        <h3 id="footer-ayuda" class="eyebrow text-text-muted">Ayuda</h3>
-        <ul class="flex flex-col gap-3">
-          {
-            helpLinks.map((link) => (
-              <li>
-                <a href={link.href} class={`${linkClass} inline-flex items-center gap-2`}>
-                  {link.icon && <Icon name={link.icon} size={16} />}
-                  {link.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
 
       {
-        legalLinks.length > 0 && (
-          <nav aria-labelledby="footer-legal" class="flex flex-col gap-4">
-            <h3 id="footer-legal" class="eyebrow text-text-muted">Legal</h3>
+        columns.map((column) => (
+          <nav aria-labelledby={column.id} class="flex flex-col gap-4">
+            <h3 id={column.id} class="eyebrow !text-white/60">
+              {column.heading}
+            </h3>
             <ul class="flex flex-col gap-3">
-              {legalLinks.map((link) => (<li><a href={link.href} class={linkClass}>{link.label}</a></li>))}
+              {column.links.map((link) => (
+                <li>
+                  <a href={link.href} class={linkClass}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </nav>
-        )
+        ))
       }
-
-      <div class="flex flex-col gap-4">
-        <h3 class="eyebrow text-text-muted">{footerContent.downloadHeading}</h3>
-        <StoreBadges />
-        <p class="inline-flex items-center gap-2 text-body text-text-muted">
-          <Icon name="checkmark-circle" size={16} class="text-brand-500" />
-          {footerContent.availabilityNote}
-        </p>
-      </div>
     </div>
 
-    <div class="flex flex-col gap-3 border-t border-border pt-6 text-caption text-text-muted">
-      <p>
-        fiao es una herramienta para que lleves las cuentas del fiado de tu negocio. No presta dinero, no otorga
-        créditos ni recibe pagos: los acuerdos y los pagos son entre tú y tus clientes.
-      </p>
+    <div class="flex flex-col gap-4 border-t border-white/12 pt-6 text-caption text-white/60">
+      <p class="max-w-3xl">{footerContent.disclaimer}</p>
       <div class="flex flex-col justify-between gap-2 sm:flex-row">
-        <p>© {year} fiao. {footerContent.copyright}</p>
+        <p>© {year} appuntao. {footerContent.copyright}</p>
         <p>
           Android y {storeNames.android} son marcas de Google LLC. iPhone y {storeNames.ios} son marcas de Apple Inc.
         </p>

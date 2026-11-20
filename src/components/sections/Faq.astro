@@ -1,46 +1,62 @@
 ---
 /**
  * Preguntas frecuentes con <details>/<summary> nativos: se abren con teclado y lector de
- * pantalla sin una línea de JavaScript (antes era una isla de React). `name="faq"` hace
- * que se abra una a la vez, como un acordeón, en los navegadores que lo soportan.
+ * pantalla sin una línea de JavaScript. `name="faq"` hace que se abra una a la vez, como
+ * un acordeón, en los navegadores que lo soportan.
  *
  * Cada pregunta es un H3 real y la respuesta está en el HTML aunque esté cerrada: los
  * buscadores y asistentes la leen completa. El FAQPage del JSON-LD sale de los mismos
- * datos (src/lib/structured-data.ts), así que nunca se desincronizan.
+ * datos, así que nunca se desincronizan.
+ *
+ * A la izquierda, el bloque de "Ayuda" de nequi.com.co: canales de contacto reales.
  */
 import SectionHeading from "@/components/ui/SectionHeading.astro";
 import Icon from "@/components/ui/Icon.astro";
 import IconBubble from "@/components/ui/IconBubble.astro";
-import { faqContent, faqItems } from "@/data/landing";
+import { supportEmail } from "@/data/site";
+import type { FaqItem, SectionIntro } from "@/data/types";
+
+export interface Props {
+  intro: SectionIntro;
+  items: FaqItem[];
+}
+
+const { intro, items } = Astro.props;
 ---
 
 <section id="preguntas-frecuentes" aria-labelledby="faq-title" class="defer-render bg-bg py-16 sm:py-24">
   <div class="container grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
     <div class="flex flex-col gap-8 lg:sticky lg:top-28 lg:self-start">
-      <SectionHeading
-        id="faq-title"
-        align="left"
-        eyebrow={faqContent.eyebrow}
-        title={faqContent.title}
-        description={faqContent.description}
-      />
-      <div class="flex items-start gap-4 rounded-2xl border border-border bg-surface p-5" data-reveal>
-        <IconBubble icon="mail-outline" />
-        <div class="flex flex-col gap-1">
-          <p class="text-title-3 font-semibold text-text-strong">¿Tienes otra pregunta?</p>
-          <p class="text-body text-text-muted">
-            Escríbenos a
-            <a href={`mailto:${faqContent.supportEmail}`} class="font-semibold text-brand-text underline decoration-brand-200 underline-offset-4 hover:decoration-brand-text">
-              {faqContent.supportEmail}
-            </a>
-          </p>
-        </div>
+      <SectionHeading id="faq-title" align="left" eyebrow={intro.eyebrow} title={intro.title} description={intro.description} />
+      <div class="flex flex-col gap-3" data-reveal>
+        <a
+          href={`mailto:${supportEmail}`}
+          class="press press-card group flex items-center gap-4 rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-brand-200"
+        >
+          <IconBubble icon="mail-outline" />
+          <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span class="text-title-3 font-semibold text-text-strong">¿Tienes otra pregunta?</span>
+            <span class="truncate text-body font-semibold text-brand-text">{supportEmail}</span>
+          </span>
+          <Icon name="chevron-forward" size={18} class="text-text-subtle transition-transform group-hover:translate-x-0.5" />
+        </a>
+        <a
+          href="/terminos"
+          class="press press-card group flex items-center gap-4 rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-brand-200"
+        >
+          <IconBubble icon="document-text-outline" tone="neutral" />
+          <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span class="text-title-3 font-semibold text-text-strong">Términos y condiciones</span>
+            <span class="text-body text-text-muted">Cómo cuidamos tus datos</span>
+          </span>
+          <Icon name="chevron-forward" size={18} class="text-text-subtle transition-transform group-hover:translate-x-0.5" />
+        </a>
       </div>
     </div>
 
     <div class="flex flex-col gap-3">
       {
-        faqItems.map((item, index) => (
+        items.map((item, index) => (
           <details name="faq" class="faq-item group rounded-2xl border border-border bg-surface" open={index === 0} data-reveal>
             <summary class="press press-card flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-5 sm:px-6">
               <h3 class="text-title-3 font-semibold">{item.question}</h3>
@@ -70,7 +86,7 @@ import { faqContent, faqItems } from "@/data/landing";
   .faq-item[open] .faq-icon {
     transform: rotate(45deg);
     background: var(--color-brand-500);
-    color: var(--color-ink-900);
+    color: #fff;
   }
   .faq-item[open] {
     border-color: var(--color-border-strong);

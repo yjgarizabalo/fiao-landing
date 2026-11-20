@@ -5,18 +5,21 @@ import Button from "@/components/ui/Button.astro";
 import IconBubble from "@/components/ui/IconBubble.astro";
 ---
 
-<Layout title="Página no encontrada" description="Esta página no existe en fiao." noindex solidHeader>
-  <section aria-labelledby="notfound-title" class="flex min-h-[70vh] items-center justify-center py-28">
+<Layout title="Página no encontrada" description="Esta página no existe en appuntao." noindex>
+  <section aria-labelledby="notfound-title" class="flex min-h-[70vh] items-center justify-center py-20">
     <div class="container flex flex-col items-center gap-5 text-center">
       <IconBubble icon="book-outline" size={76} />
       <p class="eyebrow text-brand-text">Error 404</p>
       <h1 id="notfound-title" class="max-w-xl text-title-1 font-extrabold sm:text-display">
-        Esta página se perdió, como una hoja del cuaderno
+        Esta página no quedó apuntada
       </h1>
       <p class="max-w-md text-body-lg text-text-muted">
-        El enlace que seguiste no existe o cambió de lugar. Vuelve al inicio para seguir conociendo fiao.
+        El enlace que seguiste no existe o cambió de lugar. Elige por dónde quieres seguir conociendo appuntao.
       </p>
-      <Button href="/" size="lg" class="mt-2">Volver al inicio</Button>
+      <div class="mt-2 flex flex-wrap justify-center gap-3">
+        <Button href="/" size="lg" icon="storefront-outline">Para negocios</Button>
+        <Button href="/personas" size="lg" variant="secondary" icon="wallet-outline">Para personas</Button>
+      </div>
     </div>
   </section>
 </Layout>

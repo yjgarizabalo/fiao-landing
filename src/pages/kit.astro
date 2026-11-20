@@ -1,7 +1,7 @@
 ---
 /**
- * /kit — vitrina interna del design system de fiao-web. Sirve para revisar que cada
- * primitivo se vea como en la app antes de usarlo en la landing. No se indexa y está
+ * /kit — vitrina interna del design system de appuntao-web. Sirve para revisar que cada
+ * primitivo se vea como en la app antes de usarlo en el sitio. No se indexa y está
  * excluida del sitemap (astro.config.mjs).
  */
 import Layout from "@/layouts/Layout.astro";
@@ -15,31 +15,34 @@ import DebtorRow from "@/components/ui/DebtorRow.astro";
 import ToastCard from "@/components/ui/ToastCard.astro";
 
 const swatches = [
-  ["brand-500", "#00B26B"],
-  ["brand-700", "#007647"],
-  ["brand-50", "#E8FAF1"],
-  ["ink-900", "#0B0F14"],
-  ["ink-800", "#1D262F"],
-  ["ink-500", "#63707E"],
-  ["ink-100", "#E8ECF0"],
-  ["ink-50", "#F4F6F8"],
+  ["brand-500", "#0066FF"],
+  ["brand-600", "#0358DA"],
+  ["brand-800", "#0B2D6B"],
+  ["brand-50", "#EBF3FF"],
+  ["lime-500", "#B6FF00"],
+  ["lime-50", "#F8FFE6"],
+  ["ink-900", "#0A1736"],
+  ["ink-500", "#5B6782"],
+  ["ink-100", "#E6ECF7"],
+  ["ink-50", "#F5F8FF"],
+  ["success-500", "#00B26B"],
   ["danger-500", "#E14848"],
   ["warning-500", "#F5A524"],
-  ["info-500", "#3B82F6"],
+  ["info-500", "#0891B2"],
 ];
 ---
 
-<Layout title="Design system" noindex solidHeader>
-  <div class="container flex flex-col gap-14 pt-32 pb-24">
+<Layout title="Design system" noindex>
+  <div class="container flex flex-col gap-14 pt-16 pb-24">
     <header class="flex flex-col gap-2">
-      <span class="eyebrow text-brand-text">Fase 2 · Fundamentos</span>
-      <h1 class="text-section font-extrabold">Design system de fiao</h1>
+      <span class="eyebrow text-brand-text">Fundamentos</span>
+      <h1 class="text-section font-extrabold">Design system de appuntao</h1>
       <p class="text-lead text-text-muted max-w-2xl">Los mismos tokens y piezas de la app, listos para la web.</p>
     </header>
 
     <section aria-labelledby="kit-color" class="flex flex-col gap-4">
       <h2 id="kit-color" class="text-title-2 font-bold">Color</h2>
-      <div class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-11 gap-3">
+      <div class="grid grid-cols-3 sm:grid-cols-7 gap-3">
         {
           swatches.map(([name, hex]) => (
             <div class="flex flex-col gap-1.5">
@@ -54,8 +57,8 @@ const swatches = [
 
     <section aria-labelledby="kit-type" class="flex flex-col gap-3">
       <h2 id="kit-type" class="text-title-2 font-bold">Tipografía · Inter</h2>
-      <p class="text-headline font-extrabold">Tus vales, siempre al día</p>
-      <p class="text-section font-extrabold">¿Cómo funciona fiao?</p>
+      <p class="text-headline font-extrabold">Lo que fías, queda <span class="text-brand-500">apuntao</span></p>
+      <p class="text-section font-extrabold">¿Cómo funciona appuntao?</p>
       <p class="text-display font-extrabold">display 34 · Hola, Carlos</p>
       <p class="text-title-1 font-bold">title1 28 · Te deben</p>
       <p class="text-title-3 font-semibold">title3 18 · Movimientos</p>
@@ -74,7 +77,7 @@ const swatches = [
         <Button size="sm">Descargar</Button>
       </div>
       <div class="flex flex-wrap items-center gap-3 rounded-3xl bg-hero-gradient p-6">
-        <Button size="lg">Descargar fiao</Button>
+        <Button variant="accent" size="lg">Descargar appuntao</Button>
         <Button variant="glass" size="lg" iconRight="chevron-forward">Ver cómo funciona</Button>
         <Button variant="inverse">Entrar</Button>
       </div>
@@ -89,6 +92,8 @@ const swatches = [
         <Badge tone="info">Nuevo</Badge>
         <Badge tone="neutral">Anulada</Badge>
         <Badge tone="brand">Activo</Badge>
+        <Badge tone="brandSoft">Administrador</Badge>
+        <Badge tone="accent">appuntao para personas</Badge>
         <Badge tone="success" size="sm">Pagada</Badge>
         <Badge tone="warning" size="sm">Abonada</Badge>
       </div>
@@ -100,6 +105,8 @@ const swatches = [
         <IconBubble icon="time-outline" tone="warning" />
         <IconBubble icon="shield-checkmark-outline" tone="info" />
         <IconBubble icon="receipt-outline" tone="neutral" />
+        <IconBubble icon="checkmark-circle-outline" tone="success" />
+        <IconBubble icon="wallet-outline" tone="accent" />
       </div>
       <div class="flex flex-wrap items-center gap-3">
         <Avatar name="Emanuel Jesús" size="sm" />

@@ -1,0 +1,91 @@
+---
+/**
+ * Celular dibujado en HTML: bisel, isla, barra de estado y una pantalla de 360 × 740
+ * (el ancho de diseño de la app). Reemplaza la captura PNG de antes: no hay imagen que
+ * descargar, el texto se ve nítido a cualquier zoom y la pantalla usa los mismos
+ * primitivos que el resto del sitio, así que cambia de color junto con la marca.
+ *
+ * El tamaño se ajusta con `zoom` (no con transform: zoom sí encoge la caja que ocupa en
+ * el layout). Es decorativo: lleva aria-hidden y quien lo usa pone un resumen en texto
+ * accesible al lado.
+ */
+export interface Props {
+  /** Color de la barra de estado: claro sobre un héroe oscuro, oscuro sobre fondo claro. */
+  statusBar?: "light" | "dark";
+  class?: string;
+}
+
+const { statusBar = "light", class: className = "" } = Astro.props;
+---
+
+<div class={`phone ${className}`} aria-hidden="true">
+  <div class="phone-screen">
+    <div class={`phone-status ${statusBar === "light" ? "text-white" : "text-text-strong"}`}>
+      <span class="tabular">9:41</span>
+      <span class="phone-island"></span>
+      <span class="flex items-center gap-1.5">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0" width="3" height="12" rx="1" /></svg>
+        <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="currentColor" opacity="0.5" /><rect x="2" y="2" width="15" height="8" rx="1.8" fill="currentColor" /><rect x="21.5" y="4" width="1.8" height="4" rx="0.9" fill="currentColor" opacity="0.5" /></svg>
+      </span>
+    </div>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .phone {
+    --phone-zoom: 0.74;
+    zoom: var(--phone-zoom);
+    width: 380px;
+    padding: 10px;
+    border-radius: 54px;
+    background: linear-gradient(145deg, #2e3850 0%, #0a1736 45%, #17213a 100%);
+    box-shadow:
+      0 0 0 1.5px rgb(255 255 255 / 0.08) inset,
+      0 40px 80px -20px rgb(10 23 54 / 0.55),
+      0 18px 36px -18px rgb(10 23 54 / 0.45);
+  }
+  @media (width >= 40rem) {
+    .phone {
+      --phone-zoom: 0.8;
+    }
+  }
+  @media (width >= 64rem) {
+    .phone {
+      --phone-zoom: 0.86;
+    }
+  }
+  .phone-screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 360px;
+    height: 740px;
+    overflow: hidden;
+    border-radius: 44px;
+    background: var(--color-bg);
+    isolation: isolate;
+  }
+  .phone-status {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 48px;
+    padding: 4px 28px 0 34px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .phone-island {
+    position: absolute;
+    left: 50%;
+    top: 11px;
+    width: 104px;
+    height: 30px;
+    margin-left: -52px;
+    border-radius: 999px;
+    background: #000;
+  }
+</style>

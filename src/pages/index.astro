@@ -1,37 +1,160 @@
 ---
+/**
+ * / — "Para negocios": la página del producto núcleo (el modo tendero).
+ * Orden de secciones inspirado en nequi.com.co: héroe de color, franja de confianza,
+ * filas de producto alternadas, catálogo con filtro, pasos, comparativa, puente a la otra
+ * audiencia, preguntas frecuentes y descarga.
+ */
 import Layout from "@/layouts/Layout.astro";
-import Hero from "@/components/home/Hero.astro";
-import TrustStrip from "@/components/home/TrustStrip.astro";
-import WhatIs from "@/components/home/WhatIs.astro";
-import InStore from "@/components/home/InStore.astro";
-import HowItWorks from "@/components/home/HowItWorks.astro";
-import FeatureHighlights from "@/components/home/FeatureHighlights.astro";
-import WhyFiao from "@/components/home/WhyFiao.astro";
-import FAQ from "@/components/home/FAQ.astro";
-import DownloadCTA from "@/components/home/DownloadCTA.astro";
-import { getHeroImage, HERO_SIZES } from "@/lib/hero-image";
+import PageHero from "@/components/sections/PageHero.astro";
+import TrustStrip from "@/components/sections/TrustStrip.astro";
+import ProductRow from "@/components/sections/ProductRow.astro";
+import FeatureCatalog from "@/components/sections/FeatureCatalog.astro";
+import Steps from "@/components/sections/Steps.astro";
+import Comparison from "@/components/sections/Comparison.astro";
+import CrossSell from "@/components/sections/CrossSell.astro";
+import Faq from "@/components/sections/Faq.astro";
+import DownloadCta from "@/components/sections/DownloadCta.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import PhoneFrame from "@/components/mockups/PhoneFrame.astro";
+import MerchantHomeScreen from "@/components/mockups/MerchantHomeScreen.astro";
+import AddDebtSheet from "@/components/mockups/AddDebtSheet.astro";
+import WhatsAppChat from "@/components/mockups/WhatsAppChat.astro";
+import TeamCard from "@/components/mockups/TeamCard.astro";
+import BusinessSwitcher from "@/components/mockups/BusinessSwitcher.astro";
+import StoreAccountCard from "@/components/mockups/StoreAccountCard.astro";
+import ToastCard from "@/components/ui/ToastCard.astro";
+import DebtorRow from "@/components/ui/DebtorRow.astro";
+import BalanceCard from "@/components/ui/BalanceCard.astro";
+import Badge from "@/components/ui/Badge.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { site } from "@/lib/seo";
+import { formatMoney } from "@/lib/format";
+import * as negocios from "@/data/negocios";
 
-// Precarga del LCP con las mismas URL que usa el <picture> del hero.
-const { avif } = await getHeroImage();
+const { reminderExample: reminder } = negocios;
 ---
 
-<Layout homeSchema>
-  <link
-    slot="head"
-    rel="preload"
-    as="image"
-    type="image/avif"
-    imagesrcset={avif.srcSet.attribute}
-    imagesizes={HERO_SIZES}
-    fetchpriority="high"
-  />
-  <Hero />
-  <TrustStrip />
-  <WhatIs />
-  <HowItWorks />
-  <FeatureHighlights />
-  <InStore />
-  <WhyFiao />
-  <FAQ />
-  <DownloadCTA />
+<Layout
+  audience="negocios"
+  schema={{
+    path: "/",
+    name: site.homeTitle,
+    description: site.description,
+    app: true,
+    audience: { type: "BusinessAudience", name: "Tenderos y pequeños negocios que venden fiado" },
+    faq: negocios.faq,
+    howTo: {
+      name: negocios.stepsIntro.title,
+      description: negocios.stepsIntro.description ?? "",
+      steps: negocios.steps,
+      tool: "Un celular Android o iPhone con la app appuntao",
+    },
+  }}
+>
+  <PageHero content={negocios.hero} mockupSummary={negocios.heroMockupSummary}>
+    <PhoneFrame slot="phone">
+      <MerchantHomeScreen />
+    </PhoneFrame>
+    <Fragment slot="floating">
+      <div class="absolute left-[-4%] top-[-5%] animate-float sm:left-[-24%] lg:left-[-34%] lg:top-[-4%]" aria-hidden="true">
+        <ToastCard class="origin-left scale-[0.82] sm:scale-100">Abono de $ 20.000 registrado</ToastCard>
+      </div>
+      <div class="absolute top-[62%] left-[-30%] hidden w-[290px] animate-float [animation-delay:-3s] sm:block lg:left-[-40%]" aria-hidden="true">
+        <DebtorRow name="María Pérez" phone="301 555 0101" balance={0} class="shadow-lg" />
+      </div>
+    </Fragment>
+  </PageHero>
+
+  <TrustStrip items={negocios.trust} label="Lo básico que tienes que saber de appuntao para negocios" />
+
+  <section id="productos" aria-labelledby="productos-title" class="defer-render py-16 sm:py-24">
+    <div class="container flex flex-col gap-16 sm:gap-24">
+      <SectionHeading
+        id="productos-title"
+        eyebrow={negocios.productsIntro.eyebrow}
+        title={negocios.productsIntro.title}
+        description={negocios.productsIntro.description}
+      />
+
+      <ProductRow content={negocios.productRows.fiar} tone="brand">
+        <AddDebtSheet />
+      </ProductRow>
+
+      <ProductRow content={negocios.productRows.cobrar} tone="accent" reverse>
+        <WhatsAppChat contact={reminder.client}>
+          <p>Hola {reminder.client.split(" ")[0]} 👋 Le escribo de <strong>{reminder.business}</strong>.</p>
+          <p class="mt-2">
+            Le recuerdo con todo el aprecio que tiene un saldo pendiente de <strong class="tabular">{formatMoney(reminder.balance)}</strong>.
+          </p>
+          <p class="mt-2">Cuando pueda me avisa para coordinar el pago. ¡Muchas gracias!</p>
+        </WhatsAppChat>
+      </ProductRow>
+
+      <ProductRow content={negocios.productRows.equipo} tone="neutral">
+        <TeamCard />
+      </ProductRow>
+
+      <ProductRow content={negocios.productRows.negocios} tone="brand" reverse>
+        <BusinessSwitcher />
+      </ProductRow>
+    </div>
+  </section>
+
+  <FeatureCatalog id="funciones" intro={negocios.catalogIntro} categories={negocios.catalogCategories} items={negocios.catalog} />
+
+  <Steps intro={negocios.stepsIntro} steps={negocios.steps}>
+    <div slot="step-1" class="flex w-full max-w-[290px] flex-col gap-2">
+      <div class="flex items-center gap-3 rounded-lg border border-brand-200 bg-surface px-3.5 py-3 shadow-sm">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-[11px] bg-brand-500 text-white">
+          <Icon name="storefront-outline" size={18} />
+        </span>
+        <span class="flex-1 truncate text-body font-semibold">Tienda La Esquina</span>
+        <Badge tone="brand" size="sm">Activo</Badge>
+      </div>
+      <div class="flex items-center gap-3 rounded-lg border border-border bg-surface px-3.5 py-3">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-[11px] bg-ink-100 text-ink-500">
+          <Icon name="storefront-outline" size={18} />
+        </span>
+        <span class="flex-1 text-body font-semibold text-text-muted">Miscelánea Don Pedro</span>
+      </div>
+    </div>
+    <div slot="step-2" class="flex w-full max-w-[260px] flex-col items-center gap-3">
+      <span class="text-caption font-semibold text-text-muted">¿Cuánto le vas a fiar?</span>
+      <span class="tabular text-money-hero font-extrabold text-text-strong">$ 18.500</span>
+      <div class="flex flex-wrap justify-center gap-1.5">
+        {["+$2.000", "+$5.000", "+$10.000"].map((chip) => (
+          <span class="rounded-pill border border-border bg-surface px-3 py-1.5 text-caption font-semibold text-text">{chip}</span>
+        ))}
+      </div>
+    </div>
+    <div slot="step-3" class="flex w-full max-w-[270px] flex-col items-center gap-3">
+      <div class="grid w-full grid-cols-3 rounded-pill bg-surface p-1 text-center text-caption font-semibold shadow-xs">
+        <span class="rounded-pill bg-brand-500 py-2 text-white">Pagó todo</span>
+        <span class="py-2 text-ink-600">La mitad</span>
+        <span class="py-2 text-ink-600">Otro</span>
+      </div>
+      <ToastCard class="text-caption">Abono de $ 18.500 registrado</ToastCard>
+    </div>
+  </Steps>
+
+  <Comparison />
+
+  <CrossSell id="para-tus-clientes" content={negocios.crossSell}>
+    <StoreAccountCard />
+  </CrossSell>
+
+  <Faq intro={negocios.faqIntro} items={negocios.faq} />
+
+  <DownloadCta content={negocios.downloadCta}>
+    <div class="rotate-[-3deg] rounded-[28px] bg-white/5 p-2 shadow-xl ring-1 ring-white/15">
+      <BalanceCard businessName="Tienda La Esquina" amount={120000} owingCount={2} clearCount={5} class="ring-1 ring-white/10" />
+    </div>
+    <DebtorRow
+      name="Luis Gómez"
+      phone="300 123 4589"
+      balance={70000}
+      class="absolute -bottom-12 left-3 right-3 rotate-[2deg] shadow-lg sm:-right-8 sm:-bottom-8 sm:left-auto sm:w-[290px]"
+    />
+  </DownloadCta>
 </Layout>

@@ -1,0 +1,22 @@
+---
+/**
+ * "Cuánto debes" del modo cliente: el total sumando todas las tiendas y la tarjeta de
+ * cada una (ClientWalletScreen + ClientStoreCard de appuntao-mobil).
+ */
+import StoreDebtCard from "./StoreDebtCard.astro";
+import { clientExample } from "@/data/personas";
+import { formatMoney } from "@/lib/format";
+
+const total = clientExample.stores.reduce((sum, store) => sum + store.balance, 0);
+---
+
+<div class="flex flex-col gap-3 rounded-3xl bg-surface p-4 shadow-xl ring-1 ring-border">
+  <div class="flex items-end justify-between rounded-2xl bg-danger-50 px-4 py-4">
+    <div class="flex flex-col">
+      <span class="text-caption font-semibold text-danger-700">Debes en total</span>
+      <span class="tabular text-[2rem] leading-tight font-extrabold text-danger-700">{formatMoney(total)}</span>
+    </div>
+    <span class="pb-1 text-caption font-semibold text-danger-700">en {clientExample.stores.length} tiendas</span>
+  </div>
+  {clientExample.stores.map((store) => <StoreDebtCard {...store} />)}
+</div>

@@ -1,0 +1,78 @@
+---
+/**
+ * Pantalla de Inicio del modo tendero (appuntao-mobil/src/features/home/screens/HomeScreen.tsx)
+ * para PhoneFrame: héroe con el total por cobrar, accesos rápidos, "Te deben" y pestañas.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import IconBubble from "@/components/ui/IconBubble.astro";
+import DebtorRow from "@/components/ui/DebtorRow.astro";
+import Logo from "@/components/ui/Logo.astro";
+import AppTabBar from "./AppTabBar.astro";
+import { formatMoney } from "@/lib/format";
+
+const quickActions = [
+  { icon: "person-add-outline", label: "Nuevo cliente" },
+  { icon: "people-outline", label: "Ver clientes" },
+  { icon: "storefront-outline", label: "Mis negocios" },
+] as const;
+---
+
+<div class="rounded-b-[32px] bg-hero-gradient px-5 pt-[60px] pb-5 text-white">
+  <div class="flex items-start justify-between">
+    <div class="flex flex-col gap-2">
+      <Logo tone="dark" height={22} class="h-[22px] w-auto" />
+      <span class="text-title-2 font-bold">Hola, Carlos</span>
+      <span class="inline-flex items-center gap-1.5 self-start rounded-pill bg-white/12 px-3 py-1.5 text-caption font-semibold ring-1 ring-inset ring-white/15">
+        <Icon name="storefront" size={15} />
+        Tienda La Esquina
+        <Icon name="chevron-down" size={14} class="opacity-70" />
+      </span>
+    </div>
+    <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/12">
+      <Icon name="person" size={20} />
+    </span>
+  </div>
+
+  <div class="flex flex-col items-center gap-0.5 pt-5 pb-4 text-center">
+    <span class="text-caption text-white/80">Total por cobrar</span>
+    <span class="tabular text-money-hero font-extrabold">{formatMoney(120000)}</span>
+    <span class="text-caption text-white/80">en Tienda La Esquina</span>
+  </div>
+
+  <div class="grid grid-cols-2 rounded-lg bg-white/8 py-3 ring-1 ring-inset ring-white/10">
+    <div class="flex flex-col items-center gap-0.5 border-r border-white/15">
+      <Icon name="alert-circle-outline" size={16} class="text-warning-500" />
+      <span class="tabular text-body font-semibold">2</span>
+      <span class="text-caption text-white/80">clientes deben</span>
+    </div>
+    <div class="flex flex-col items-center gap-0.5">
+      <Icon name="checkmark-circle-outline" size={16} class="text-lime-500" />
+      <span class="tabular text-body font-semibold">5</span>
+      <span class="text-caption text-white/80">clientes al día</span>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-cols-3 gap-2.5 px-4 pt-4">
+  {
+    quickActions.map((action) => (
+      <span class="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface px-2 py-3 text-center shadow-xs">
+        <IconBubble icon={action.icon} size={40} />
+        <span class="text-[13px] font-semibold leading-tight text-text">{action.label}</span>
+      </span>
+    ))
+  }
+</div>
+
+<div class="flex flex-col gap-2 px-4 pt-4">
+  <div class="flex items-end justify-between px-1">
+    <div class="flex flex-col">
+      <span class="text-title-3 font-bold text-text-strong">Te deben</span>
+      <span class="text-caption text-text-muted">2 clientes</span>
+    </div>
+  </div>
+  <DebtorRow name="Emanuel Jesús" phone="300 123 4589" balance={70000} />
+  <DebtorRow name="Andrés Ortiz" phone="300 123 4567" balance={50000} overdue />
+</div>
+
+<AppTabBar mode="merchant" />

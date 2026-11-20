@@ -1,26 +1,22 @@
 ---
 /**
- * Por qué fiao — comparativa cuaderno vs fiao como <table> real (con caption y
- * encabezados de fila), para que lectores de pantalla y buscadores la entiendan como
- * tabla. En móvil cada fila se apila como tarjeta, sin scroll horizontal.
+ * Cuaderno vs appuntao como <table> real (con caption y encabezados de fila), para que
+ * lectores de pantalla y buscadores la entiendan como tabla. En móvil cada fila se apila
+ * como tarjeta, sin scroll horizontal.
  */
 import SectionHeading from "@/components/ui/SectionHeading.astro";
 import Icon from "@/components/ui/Icon.astro";
-import { whyFiaoContent } from "@/data/landing";
+import Logo from "@/components/ui/Logo.astro";
+import { comparison } from "@/data/negocios";
 ---
 
-<section id="por-que-fiao" aria-labelledby="por-que-title" class="defer-render py-16 sm:py-24">
+<section id="por-que-appuntao" aria-labelledby="por-que-title" class="defer-render bg-bg py-16 sm:py-24">
   <div class="container flex flex-col gap-12 sm:gap-16">
-    <SectionHeading
-      id="por-que-title"
-      eyebrow={whyFiaoContent.eyebrow}
-      title={whyFiaoContent.title}
-      description={whyFiaoContent.intro}
-    />
+    <SectionHeading id="por-que-title" eyebrow={comparison.eyebrow} title={comparison.title} description={comparison.intro} />
 
     <div class="mx-auto w-full max-w-4xl" data-reveal>
       <table class="compare w-full border-separate border-spacing-0 text-left">
-        <caption class="sr-only">Comparación entre llevar el fiado en cuaderno y llevarlo en fiao</caption>
+        <caption class="sr-only">Comparación entre llevar el fiado en cuaderno y llevarlo en appuntao</caption>
         <thead>
           <tr>
             <th scope="col" class="w-[30%]"><span class="sr-only">Situación</span></th>
@@ -29,16 +25,15 @@ import { whyFiaoContent } from "@/data/landing";
                 <Icon name="book-outline" size={20} /> Cuaderno
               </span>
             </th>
-            <th scope="col" class="col-fiao">
-              <span class="inline-flex items-center gap-2 text-title-3 font-extrabold text-brand-text">
-                <Icon name="checkmark-circle" size={20} class="text-brand-500" /> fiao
-              </span>
+            <th scope="col" class="col-app">
+              <span class="sr-only">appuntao</span>
+              <Logo tone="light" height={26} class="h-[26px] w-auto" />
             </th>
           </tr>
         </thead>
         <tbody>
           {
-            whyFiaoContent.rows.map((row) => (
+            comparison.rows.map((row) => (
               <tr>
                 <th scope="row" class="text-body-lg font-semibold text-text-strong">
                   {row.topic}
@@ -50,11 +45,11 @@ import { whyFiaoContent } from "@/data/landing";
                     {row.cuaderno}
                   </span>
                 </td>
-                <td class="col-fiao text-body-lg text-text">
-                  <span class="cell-label" aria-hidden="true">fiao</span>
+                <td class="col-app text-body-lg text-text">
+                  <span class="cell-label" aria-hidden="true">appuntao</span>
                   <span class="inline-flex items-start gap-2">
                     <Icon name="checkmark-circle" size={20} class="mt-0.5 text-brand-500" />
-                    {row.fiao}
+                    {row.appuntao}
                   </span>
                 </td>
               </tr>
@@ -77,15 +72,16 @@ import { whyFiaoContent } from "@/data/landing";
     border-bottom-width: 0;
     padding-bottom: 1rem;
   }
-  /* Columna de fiao resaltada, como una tarjeta de la app. */
-  .compare .col-fiao {
-    background: var(--color-brand-soft);
-    border-bottom-color: var(--color-brand-100);
+  /* Columna de appuntao resaltada en blanco sobre el fondo frío, como una tarjeta. */
+  .compare .col-app {
+    background: var(--color-surface);
+    border-bottom-color: var(--color-border);
   }
-  .compare thead .col-fiao {
+  .compare thead .col-app {
     border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    box-shadow: inset 0 3px 0 var(--color-brand-500);
   }
-  .compare tbody tr:last-child .col-fiao {
+  .compare tbody tr:last-child .col-app {
     border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
   }
   .compare tbody tr:last-child th,
@@ -127,10 +123,11 @@ import { whyFiaoContent } from "@/data/landing";
       padding: 0.875rem 1rem;
       border-bottom: 1px solid var(--color-border);
     }
-    .compare .col-fiao,
-    .compare tbody tr:last-child .col-fiao {
+    .compare .col-app,
+    .compare tbody tr:last-child .col-app {
       border-radius: 0;
       border-bottom: 0;
+      background: var(--color-brand-soft);
     }
     .cell-label {
       display: block;
@@ -141,7 +138,7 @@ import { whyFiaoContent } from "@/data/landing";
       text-transform: uppercase;
       color: var(--color-text-muted);
     }
-    .col-fiao .cell-label {
+    .col-app .cell-label {
       color: var(--color-brand-text);
     }
   }

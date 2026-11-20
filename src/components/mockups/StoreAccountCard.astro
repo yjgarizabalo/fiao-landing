@@ -1,0 +1,57 @@
+---
+/**
+ * La cuenta de un cliente en una tienda, vista desde el modo cliente
+ * (appuntao-mobil/src/features/client/screens/ClientStoreScreen.tsx): héroe con el saldo,
+ * las dos cifras de apoyo y el extracto. Es de solo lectura: la única acción es escribirle
+ * a la tienda por WhatsApp.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import MovementRow from "@/components/ui/MovementRow.astro";
+import { formatMoney } from "@/lib/format";
+
+export interface Props {
+  store?: string;
+  /** Muestra el botón de WhatsApp al pie (como en la app). */
+  withAction?: boolean;
+}
+
+const { store = "Tienda La Esquina", withAction = true } = Astro.props;
+---
+
+<div class="overflow-hidden rounded-3xl bg-surface shadow-xl ring-1 ring-border">
+  <div class="bg-hero-gradient px-5 pt-5 pb-4 text-white">
+    <div class="flex items-center gap-2 text-caption font-semibold text-white/80">
+      <Icon name="storefront-outline" size={15} />
+      {store}
+    </div>
+    <div class="flex flex-col items-center gap-0.5 pt-4 pb-4 text-center">
+      <span class="text-caption text-white/80">Debes</span>
+      <span class="tabular text-[2.25rem] leading-none font-extrabold">{formatMoney(18500)}</span>
+    </div>
+    <div class="grid grid-cols-2 rounded-lg bg-white/8 py-2.5 text-center ring-1 ring-inset ring-white/10">
+      <span class="flex flex-col border-r border-white/15">
+        <span class="tabular text-body font-semibold">{formatMoney(28500)}</span>
+        <span class="text-caption text-white/80">te han fiado</span>
+      </span>
+      <span class="flex flex-col">
+        <span class="tabular text-body font-semibold">{formatMoney(10000)}</span>
+        <span class="text-caption text-white/80">has abonado</span>
+      </span>
+    </div>
+  </div>
+  <div class="flex flex-col divide-y divide-border px-5">
+    <MovementRow kind="debt" title="Pan, leche y arroz" date="Hoy, 8:12 a. m." amount={12500} />
+    <MovementRow kind="payment" title="Abono en efectivo" date="Ayer" amount={10000} />
+    <MovementRow kind="debt" title="Aceite y huevos" date="12 nov." amount={16000} status="Abonada" />
+  </div>
+  {
+    withAction && (
+      <div class="px-5 pt-1 pb-5">
+        <span class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-500 text-body font-bold text-white">
+          <Icon name="logo-whatsapp" size={18} />
+          Escribirle a la tienda
+        </span>
+      </div>
+    )
+  }
+</div>

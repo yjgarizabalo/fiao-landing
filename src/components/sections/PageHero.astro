@@ -1,0 +1,160 @@
+---
+/**
+ * Héroe de las páginas de audiencia: un bloque de color redondeado dentro del contenedor
+ * (el patrón de nequi.com.co), dibujado como el cuaderno del logo de appuntao:
+ *  - fondo azul principal #0066FF con renglones muy suaves, como una hoja de cuaderno;
+ *  - cuatro anillas azul oscuro asomando por el borde izquierdo;
+ *  - la esquina inferior derecha doblada en lima.
+ * A la izquierda el mensaje y la descarga; a la derecha un celular con la pantalla real
+ * de la app (slot `phone`) y piezas flotantes (slot `floating`).
+ *
+ * Contraste sobre el azul (el degradado solo va hacia tonos más oscuros, nunca más
+ * claros): texto blanco ≥ 4.8:1; la palabra en lima es texto grande (≥ 3:1, da 4.0:1).
+ *
+ * Rendimiento: ya no hay imagen en el héroe. El LCP es el titular (texto con la fuente
+ * precargada), así que pinta en el primer frame.
+ */
+import type { HeroContent } from "@/data/types";
+import { availabilityNote } from "@/data/site";
+import Button from "@/components/ui/Button.astro";
+import StoreBadges from "@/components/ui/StoreBadges.astro";
+import Icon from "@/components/ui/Icon.astro";
+
+export interface Props {
+  content: HeroContent;
+  /** Lo que muestra el celular, en texto, para lectores de pantalla. */
+  mockupSummary: string;
+}
+
+const { content, mockupSummary } = Astro.props;
+---
+
+<section id="inicio" aria-labelledby="hero-title" class="pt-3 sm:pt-5">
+  <div class="container">
+    <div class="relative">
+      <!-- Anillas del cuaderno: decorativas, por fuera del recorte del bloque. -->
+      <div class="hero-rings" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="hero-block on-dark relative isolate overflow-hidden rounded-[28px] sm:rounded-[40px] lg:rounded-[48px]">
+        <div
+          class="pointer-events-none absolute -z-10 right-[-10%] top-[20%] h-[460px] w-[460px] rounded-full bg-white/10 blur-[90px] lg:right-[6%]"
+          aria-hidden="true"
+        >
+        </div>
+
+        <div class="grid items-end gap-8 px-6 pt-9 sm:px-12 sm:pt-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-6 lg:pr-10 lg:pl-20 lg:pt-16">
+          <div class="flex flex-col items-start gap-6 pb-2 lg:self-center lg:pb-16">
+            <span class="inline-flex items-center gap-2 rounded-pill bg-brand-800 px-3.5 py-1.5 text-caption font-semibold text-white">
+              <Icon name="book-outline" size={15} class="text-lime-500" />
+              {content.eyebrow}
+            </span>
+
+            <h1 id="hero-title" class="max-w-[14ch] text-headline font-extrabold !text-white">
+              {content.headline} <span class="text-lime-500">{content.highlight}</span>
+            </h1>
+
+            <p class="max-w-[34rem] text-lead text-white">
+              {content.subheadline}
+            </p>
+
+            <div class="flex w-full flex-col gap-4 pt-1">
+              <StoreBadges on="dark" size="responsive" />
+              <p class="inline-flex items-center gap-2 text-body font-medium text-white">
+                <Icon name="checkmark-circle" size={18} class="text-lime-500" />
+                {availabilityNote}
+              </p>
+            </div>
+
+            <Button variant="inverse" href={content.secondaryCta.href} iconRight="chevron-forward">
+              {content.secondaryCta.label}
+            </Button>
+          </div>
+
+          <!-- El celular sale por el borde inferior del bloque (se recorta ahí). En escritorio
+               se corre a la izquierda para no chocar con la esquina doblada. -->
+          <div class="relative mx-auto -mb-28 flex justify-center sm:-mb-32 lg:mr-20 lg:-mb-40">
+            <p class="sr-only">{mockupSummary}</p>
+            <slot name="phone" />
+            <slot name="floating" />
+          </div>
+        </div>
+
+        <!-- Esquina doblada en lima, como la del cuaderno del logo. -->
+        <svg class="hero-corner" viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none">
+          <path d="M100 0V100H0Z" fill="var(--color-surface)" />
+          <path d="M0 100V20Q0 0 20 0H100Z" fill="var(--color-lime-500)" />
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-block {
+    /* Azul del cuaderno con un poco de profundidad hacia abajo a la derecha, y renglones
+       de cuaderno al 6 %: se intuyen sin competir con el texto. */
+    background:
+      repeating-linear-gradient(180deg, transparent 0 43px, rgb(255 255 255 / 0.06) 43px 44px),
+      radial-gradient(120% 100% at 0% 0%, #0066ff 0%, #0066ff 45%, #0358da 100%);
+  }
+
+  .hero-rings {
+    position: absolute;
+    z-index: 10;
+    left: -0.75rem;
+    top: 2.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+  .hero-rings span {
+    display: block;
+    width: 2.25rem;
+    height: 0.625rem;
+    border-radius: 999px;
+    background: var(--color-brand-800);
+  }
+  @media (width >= 40rem) {
+    .hero-rings {
+      left: -1.125rem;
+      top: 3.5rem;
+      gap: 1.25rem;
+    }
+    .hero-rings span {
+      width: 3.25rem;
+      height: 0.875rem;
+    }
+  }
+  @media (width >= 64rem) {
+    .hero-rings {
+      top: 5rem;
+      gap: 1.75rem;
+    }
+    .hero-rings span {
+      width: 4rem;
+      height: 1.0625rem;
+    }
+  }
+
+  .hero-corner {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  @media (width >= 40rem) {
+    .hero-corner {
+      width: 5.5rem;
+      height: 5.5rem;
+    }
+  }
+  @media (width >= 64rem) {
+    .hero-corner {
+      width: 7.5rem;
+      height: 7.5rem;
+    }
+  }
+</style>

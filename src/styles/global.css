@@ -1,16 +1,22 @@
 /**
- * Tokens de fiao-web — traducción a CSS de fiao-mobil (src/theme/tokens.ts + index.ts).
+ * Tokens de appuntao-web — traducción a CSS de appuntao-mobil (src/theme/tokens.ts + index.ts).
  *
  * Regla de la app que se conserva aquí: los componentes consumen ROLES (text, surface,
  * border…), la escala cruda (brand-500, ink-800) es para casos puntuales. Si falta un
  * token, se agrega aquí, no en el componente.
  *
- * Diferencias deliberadas con la app, todas por contraste WCAG AA en la web:
- *  - El botón primario usa etiqueta ink-900 sobre brand-500 (6.9:1). La app usa blanco,
- *    que da 2.8:1 — pasable en un botón nativo, no en una web que queremos accesible.
- *  - El texto verde sobre fondo claro usa brand-700 (5.7:1), no brand-600 (3.9:1).
- *  - El texto ámbar sobre warning-50 usa warning-800 (6.4:1), que la app no tiene.
- *  - textSubtle (ink-400, 3.2:1) solo se usa en texto grande o decorativo.
+ * Los tres colores de marca son los del logotipo:
+ *   Azul principal #0066FF (brand-500) · Azul oscuro #0B2D6B (brand-800) · Lima #B6FF00 (lime-500)
+ *
+ * Contraste (WCAG) de las combinaciones que usa el sitio:
+ *  - Botón primario: blanco sobre brand-500 = 4.8:1 (AA). Tinta oscura daría 3.6:1: no.
+ *  - Texto de marca sobre fondo claro: brand-600 (6.2:1 en blanco, 5.8:1 en bg).
+ *  - Lima: NUNCA como texto sobre claro (1.2:1). Va como relleno con texto brand-800
+ *    (10.8:1) o como detalle sobre los héroes oscuros (6.5 a 14.5:1 en todo el degradado).
+ *  - Sobre el degradado hero, el cuerpo de texto va en blanco al 80 % (≥ 5.6:1 en su punto
+ *    más claro); al 60 % bajaría a 3.9:1.
+ *  - "Al día / pagado" sigue siendo verde (success): texto success-700 sobre success-50 (5.3:1).
+ *  - textSubtle (ink-400, 3.4:1) solo en texto grande o decorativo.
  */
 @import "tailwindcss";
 
@@ -44,29 +50,46 @@
   --font-sans: "Inter Variable", "Inter Fallback", system-ui, -apple-system, "Segoe UI",
     Roboto, sans-serif;
 
-  /* ── Escala cruda (idéntica a fiao-mobil) ─────────────────────────────── */
-  --color-brand-50: #e8faf1;
-  --color-brand-100: #c6f2de;
-  --color-brand-200: #8fe6bf;
-  --color-brand-300: #4fd69c;
-  --color-brand-400: #17c480;
-  --color-brand-500: #00b26b;
-  --color-brand-600: #009459;
-  --color-brand-700: #007647;
-  --color-brand-800: #005634;
+  /* ── Escala cruda (idéntica a appuntao-mobil) ─────────────────────────── */
+  /* Azul de marca: 500 = fondo del cuaderno del logo, 800 = monograma y «puntao». */
+  --color-brand-50: #ebf3ff;
+  --color-brand-100: #d4e5ff;
+  --color-brand-200: #a8cbff;
+  --color-brand-300: #73abff;
+  --color-brand-400: #3888ff;
+  --color-brand-500: #0066ff;
+  --color-brand-600: #0358da;
+  --color-brand-700: #064ab5;
+  --color-brand-800: #0b2d6b;
 
+  /* Lima de acento: el check y la esquina del cuaderno. */
+  --color-lime-50: #f8ffe6;
+  --color-lime-100: #ebffb8;
+  --color-lime-300: #d2ff61;
+  --color-lime-500: #b6ff00;
+  --color-lime-600: #95d100;
+  --color-lime-700: #6d9900;
+
+  /* Verde de éxito: deuda pagada, cliente al día. */
+  --color-success-50: #e8faf1;
+  --color-success-100: #c6f2de;
+  --color-success-500: #00b26b;
+  --color-success-600: #009459;
+  --color-success-700: #007647; /* solo web: texto verde sobre claro (5.3:1) */
+
+  /* Neutros fríos con tinte azul, para que el gris converse con la marca. */
   --color-ink-0: #ffffff;
-  --color-ink-25: #fafbfc;
-  --color-ink-50: #f4f6f8;
-  --color-ink-100: #e8ecf0;
-  --color-ink-200: #d3dae1;
-  --color-ink-300: #b0bac5;
-  --color-ink-400: #8592a0;
-  --color-ink-500: #63707e;
-  --color-ink-600: #495663;
-  --color-ink-700: #333e4a;
-  --color-ink-800: #1d262f;
-  --color-ink-900: #0b0f14;
+  --color-ink-25: #fafbff;
+  --color-ink-50: #f5f8ff;
+  --color-ink-100: #e6ecf7;
+  --color-ink-200: #cfd8e8;
+  --color-ink-300: #a9b5cb;
+  --color-ink-400: #7e8ba5;
+  --color-ink-500: #5b6782;
+  --color-ink-600: #434e68;
+  --color-ink-700: #2e3850;
+  --color-ink-800: #17213a;
+  --color-ink-900: #0a1736;
 
   --color-danger-50: #feecec;
   --color-danger-100: #fbd5d5;
@@ -80,33 +103,39 @@
   --color-warning-500: #f5a524;
   --color-warning-600: #d18a0f;
   --color-warning-700: #a66c05;
-  --color-warning-800: #7d5100; /* solo web, ver cabecera */
+  --color-warning-800: #7d5100; /* solo web: texto ámbar sobre warning-50 (6.4:1) */
 
-  --color-info-50: #eaf2ff;
-  --color-info-100: #d0e1ff;
-  --color-info-500: #3b82f6;
-  --color-info-600: #2563eb;
+  /* Cian informativo (no azul: un azul de aviso se confundiría con la marca). */
+  --color-info-50: #e8f8fc;
+  --color-info-100: #c7eef7;
+  --color-info-500: #0891b2;
+  --color-info-600: #0e7490;
 
   /* ── Roles (src/theme/index.ts) ───────────────────────────────────────── */
-  --color-bg: #f4f6f8;
+  --color-bg: #f5f8ff;
   --color-surface: #ffffff;
-  --color-surface-muted: #fafbfc;
-  --color-surface-sunken: #e8ecf0;
-  --color-surface-inverse: #0b0f14;
-  --color-surface-inverse-soft: #1d262f;
+  --color-surface-muted: #fafbff;
+  --color-surface-sunken: #e6ecf7;
+  --color-surface-inverse: #0a1736;
+  --color-surface-inverse-soft: #17213a;
 
-  --color-text: #1d262f;
-  --color-text-strong: #0b0f14;
-  --color-text-muted: #63707e;
-  --color-text-subtle: #8592a0;
+  --color-text: #17213a;
+  --color-text-strong: #0a1736;
+  --color-text-muted: #5b6782;
+  --color-text-subtle: #7e8ba5;
 
-  --color-border: #e8ecf0;
-  --color-border-strong: #d3dae1;
+  --color-border: #e6ecf7;
+  --color-border-strong: #cfd8e8;
 
-  --color-brand: #00b26b;
-  --color-brand-strong: #009459;
-  --color-brand-text: #007647;
-  --color-brand-soft: #e8faf1;
+  --color-brand: #0066ff;
+  --color-brand-strong: #0358da;
+  --color-brand-text: #0358da;
+  --color-brand-soft: #ebf3ff;
+  --color-brand-deep: #0b2d6b;
+
+  --color-accent: #b6ff00;
+  --color-accent-soft: #f8ffe6;
+  --color-accent-on: #0b2d6b;
 
   /* ── Radios (idénticos a la app) ──────────────────────────────────────── */
   --radius-sm: 8px;
@@ -118,11 +147,11 @@
   --radius-pill: 999px;
 
   /* ── Sombras: mismos valores que theme.shadow, tintadas en ink-900 ────── */
-  --shadow-xs: 0 1px 4px rgb(11 15 20 / 0.04);
-  --shadow-sm: 0 2px 8px rgb(11 15 20 / 0.06);
-  --shadow-md: 0 6px 16px rgb(11 15 20 / 0.09);
-  --shadow-lg: 0 12px 28px rgb(11 15 20 / 0.14);
-  --shadow-xl: 0 18px 40px rgb(11 15 20 / 0.2);
+  --shadow-xs: 0 1px 4px rgb(10 23 54 / 0.04);
+  --shadow-sm: 0 2px 8px rgb(10 23 54 / 0.06);
+  --shadow-md: 0 6px 16px rgb(10 23 54 / 0.09);
+  --shadow-lg: 0 12px 28px rgb(10 23 54 / 0.14);
+  --shadow-xl: 0 18px 40px rgb(10 23 54 / 0.2);
 
   /* ── Tipografía: escala de la app (px exactos) ────────────────────────── */
   --text-overline: 0.6875rem; /* 11 */
@@ -154,7 +183,7 @@
   --text-money-hero--line-height: 2.875rem;
   --text-money-hero--letter-spacing: -0.03em;
 
-  /* Solo web: una landing necesita titulares más grandes que una pantalla de celular.
+  /* Solo web: un sitio necesita titulares más grandes que una pantalla de celular.
      Fluidos con clamp() para no depender de breakpoints. */
   --text-headline: clamp(2.5rem, 1.55rem + 3.8vw, 4.5rem);
   --text-headline--line-height: 1.04;
@@ -181,10 +210,11 @@
   --duration-normal: 240ms;
   --duration-slow: 380ms;
 
-  /* gradient.hero de la app: vertical, tres paradas parejas. */
-  --gradient-hero: linear-gradient(180deg, #0b0f14 0%, #0f2a20 50%, #005634 100%);
-  /* Variante diagonal para bloques anchos en escritorio (CTA final). */
-  --gradient-hero-wide: linear-gradient(135deg, #0b0f14 0%, #0f2a20 55%, #005634 100%);
+  /* gradient.hero de la app: del azul casi negro al azul de la libreta
+     (ink-900 → brand-800 → brand-700). */
+  --gradient-hero: linear-gradient(180deg, #0a1736 0%, #0b2d6b 55%, #064ab5 100%);
+  /* Variante diagonal para bloques anchos (héroes de página y CTA final). */
+  --gradient-hero-wide: linear-gradient(135deg, #0a1736 0%, #0b2d6b 52%, #064ab5 100%);
 
   color-scheme: light;
 }
@@ -216,9 +246,9 @@
 
   /* Foco visible y consistente en todo el sitio (navegación por teclado). */
   :focus-visible {
-    /* 3.9:1 sobre blanco. En fondos oscuros (.on-dark) cambia a brand-300: 4.9 a 10.5:1
-       en todo el degradado hero, donde brand-600 bajaría a 2.3:1. */
-    outline: 2px solid var(--focus-ring, var(--color-brand-600));
+    /* brand-500: 4.8:1 sobre blanco. En fondos oscuros (utilidad on-dark y los degradados)
+       cambia a lima: 6.5 a 14.5:1 en todo el héroe, donde el azul se perdería. */
+    outline: 2px solid var(--focus-ring, var(--color-brand-500));
     outline-offset: 3px;
   }
 
@@ -248,12 +278,27 @@
 
 @utility bg-hero-gradient {
   background: var(--gradient-hero);
-  --focus-ring: var(--color-brand-300);
+  --focus-ring: var(--color-lime-500);
 }
 
 @utility bg-hero-gradient-wide {
   background: var(--gradient-hero-wide);
-  --focus-ring: var(--color-brand-300);
+  --focus-ring: var(--color-lime-500);
+}
+
+/* Cualquier bloque oscuro que no use los degradados (franja de audiencias, footer de marca). */
+@utility on-dark {
+  --focus-ring: var(--color-lime-500);
+}
+
+/* Subrayado grueso bajo una palabra clave de un titular (el trazo del check del logo).
+   Va bajo la línea base, sin tocar el cuerpo de las letras: no les roba contraste. El
+   color sale de `text-decoration-color` (decoration-lime-500, decoration-brand-500…). */
+@utility mark {
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.11em;
+  text-underline-offset: 0.14em;
+  text-decoration-skip-ink: none;
 }
 
 /* Cifras de dinero: dígitos de ancho fijo, como moneyHero / money en la app. */
@@ -271,7 +316,7 @@
 }
 
 /*
- * press — equivalente web de PressableScale (fiao-mobil/src/ui/PressableScale.tsx).
+ * press — equivalente web de PressableScale (appuntao-mobil/src/ui/PressableScale.tsx).
  * Al presionar: escala y opacidad 0.92 en 90 ms; al soltar vuelve en 160 ms.
  * La escala por defecto es 0.97; cada componente la ajusta como en la app:
  *   press-card 0.985 (Card, ListRow) · press-button 0.98 (Button) · press-icon 0.9 (IconButton)
@@ -316,7 +361,7 @@
 
 /* ── Animaciones solo con CSS ─────────────────────────────────────────────── */
 
-@keyframes fiao-rise {
+@keyframes ap-rise {
   from {
     opacity: 0;
     transform: translateY(14px);
@@ -327,7 +372,7 @@
   }
 }
 
-@keyframes fiao-float {
+@keyframes ap-float {
   0%,
   100% {
     transform: translateY(0);
@@ -338,11 +383,11 @@
 }
 
 @utility animate-rise {
-  animation: fiao-rise var(--duration-slow) var(--ease-snappy) both;
+  animation: ap-rise var(--duration-slow) var(--ease-snappy) both;
 }
 
 @utility animate-float {
-  animation: fiao-float 6s ease-in-out infinite;
+  animation: ap-float 6s ease-in-out infinite;
 }
 
 /* Movimiento reducido: se apagan animaciones y transiciones; el contenido queda visible

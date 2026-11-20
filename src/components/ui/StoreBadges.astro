@@ -5,12 +5,12 @@
  * dibujan en HTML: nítidos a cualquier tamaño, sin imágenes extra.
  *
  * TODO(datos): mientras no existan las fichas en las tiendas (storeLinks en null), el badge
- * de Android lleva a la sección #descargar y el de iOS abre el modal "Muy pronto en la App
- * Store" (IosSoonModal). Al publicar, basta con poner las URL reales en src/data/landing.ts:
+ * de Android descarga la APK y el de iOS abre el modal "Muy pronto en la App
+ * Store" (IosSoonModal). Al publicar, basta con poner las URL reales en src/data/site.ts:
  * con un enlace, cada badge vuelve a llevar directo a su tienda.
  */
 import Icon from "./Icon.astro";
-import { storeLinks, storeNames } from "@/data/landing";
+import { storeLinks, storeNames } from "@/data/site";
 
 export interface Props {
   /** Fondo sobre el que se ponen: en oscuro llevan borde claro para no perderse. */
@@ -37,7 +37,7 @@ const nameClass = { md: "text-[17px]", lg: "text-[19px]", responsive: "text-[17p
 const iconSize = size === "md" ? 22 : 24;
 ---
 
-<ul class={`flex flex-wrap items-center gap-3 ${className}`} aria-label="Descarga fiao">
+<ul class={`flex flex-wrap items-center gap-3 ${className}`} aria-label="Descarga appuntao">
   {
     stores.map((store) => {
       const isLive = Boolean(store.href);
@@ -47,7 +47,7 @@ const iconSize = size === "md" ? 22 : 24;
       const isApk = isLive && store.href!.endsWith(".apk");
       const Tag = comingSoon ? "button" : "a";
       const tagProps = comingSoon
-        ? { type: "button" as const, "data-open-ios-soon": "", "aria-haspopup": "dialog", "aria-controls": "ios-soon-modal" }
+        ? { type: "button" as const, "data-open-ios-soon": "", "aria-haspopup": "dialog" as const, "aria-controls": "ios-soon-modal" }
         : {
             href: store.href ?? "/#descargar",
             ...(isApk ? { rel: "noopener", download: "" } : isLive ? { target: "_blank", rel: "noopener" } : {}),

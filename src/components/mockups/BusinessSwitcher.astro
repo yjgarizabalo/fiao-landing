@@ -1,0 +1,51 @@
+---
+/**
+ * Selector de negocio (la píldora del héroe de Inicio abre esta hoja en la app): los
+ * negocios del usuario, el activo marcado y la opción de crear otro.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import Badge from "@/components/ui/Badge.astro";
+
+const businesses = [
+  { name: "Tienda La Esquina", active: true },
+  { name: "Miscelánea Don Pedro" },
+  { name: "Puesto de la plaza" },
+];
+---
+
+<div class="rounded-t-3xl rounded-b-2xl bg-surface shadow-xl ring-1 ring-border">
+  <div class="flex justify-center pt-3 pb-1"><span class="h-1 w-10 rounded-full bg-ink-200"></span></div>
+  <div class="px-5 pt-2 pb-3">
+    <p class="text-title-3 font-semibold text-text">Tus negocios</p>
+    <p class="text-caption text-text-muted">Elige en cuál vas a trabajar</p>
+  </div>
+  <ul class="flex flex-col gap-2 px-4 pb-4">
+    {
+      businesses.map((business) => (
+        <li
+          class={`flex items-center gap-3 rounded-xl border px-3.5 py-3 ${
+            business.active ? "border-brand-200 bg-brand-50" : "border-border bg-surface"
+          }`}
+        >
+          <span
+            class={`inline-flex h-10 w-10 items-center justify-center rounded-[12px] ${
+              business.active ? "bg-brand-500 text-white" : "bg-ink-100 text-ink-500"
+            }`}
+          >
+            <Icon name="storefront-outline" size={19} />
+          </span>
+          <span class={`flex-1 truncate text-body font-semibold ${business.active ? "text-text-strong" : "text-text"}`}>
+            {business.name}
+          </span>
+          {business.active ? <Badge tone="brand" size="sm">Activo</Badge> : <Icon name="chevron-forward" size={16} class="text-text-subtle" />}
+        </li>
+      ))
+    }
+    <li class="flex items-center gap-3 rounded-xl border border-dashed border-border-strong px-3.5 py-3 text-brand-text">
+      <span class="inline-flex h-10 w-10 items-center justify-center rounded-[12px] bg-brand-50">
+        <Icon name="add" size={20} />
+      </span>
+      <span class="text-body font-semibold">Crear negocio</span>
+    </li>
+  </ul>
+</div>

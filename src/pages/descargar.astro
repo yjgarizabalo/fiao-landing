@@ -13,7 +13,8 @@ import "@/styles/global.css";
 import IconBubble from "@/components/ui/IconBubble.astro";
 import Icon from "@/components/ui/Icon.astro";
 import Analytics from "@/components/layout/Analytics.astro";
-import { storeLinks, iosSoonModalContent as ios } from "@/data/landing";
+import { storeLinks, iosSoonModalContent as ios } from "@/data/site";
+import Logo from "@/components/ui/Logo.astro";
 
 const androidUrl = storeLinks.android;
 ---
@@ -24,14 +25,16 @@ const androidUrl = storeLinks.android;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#0B0F14" />
-    <title>Descargar fiao</title>
-    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <meta name="theme-color" content="#0B2D6B" />
+    <title>Descargar appuntao</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
     <Analytics />
   </head>
   <body class="flex min-h-dvh items-center justify-center bg-bg p-6 text-text">
     <main class="flex w-full max-w-sm flex-col items-center gap-4 rounded-3xl bg-surface p-8 text-center shadow-xl ring-1 ring-border">
+      <Logo tone="light" height={30} class="mb-2 h-[30px] w-auto" eager />
       <!-- Estado inicial mientras el script decide. -->
       <div id="state-loading" class="flex flex-col items-center gap-4">
         <IconBubble icon="phone-portrait-outline" size={56} />
@@ -42,7 +45,7 @@ const androidUrl = storeLinks.android;
       <div id="state-android" class="hidden flex-col items-center gap-4">
         <IconBubble icon="logo-android" size={56} tone="brand" />
         <div class="flex flex-col gap-2">
-          <h1 class="text-title-2 font-extrabold">Descargando fiao…</h1>
+          <h1 class="text-title-2 font-extrabold">Descargando appuntao…</h1>
           <p class="text-body-lg text-text-muted">Si la descarga no empieza sola, toca el botón.</p>
         </div>
         {
@@ -51,7 +54,7 @@ const androidUrl = storeLinks.android;
               href={androidUrl}
               rel="noopener"
               download
-              class="press press-button inline-flex h-12 items-center justify-center rounded-lg bg-brand-500 px-6 font-bold text-ink-900 hover:bg-brand-400"
+              class="press press-button inline-flex h-12 items-center justify-center rounded-lg bg-brand-500 px-6 font-bold text-white hover:bg-brand-600"
             >
               Descargar para Android
             </a>
@@ -79,7 +82,7 @@ const androidUrl = storeLinks.android;
       <div id="state-desktop" class="hidden flex-col items-center gap-4">
         <IconBubble icon="phone-portrait-outline" size={56} />
         <div class="flex flex-col gap-2">
-          <h1 class="text-title-2 font-extrabold">Descarga fiao</h1>
+          <h1 class="text-title-2 font-extrabold">Descarga appuntao</h1>
           <p class="text-body-lg text-text-muted">Descarga la versión de Android. La de iPhone estará muy pronto.</p>
         </div>
         {
@@ -88,7 +91,7 @@ const androidUrl = storeLinks.android;
               href={androidUrl}
               rel="noopener"
               download
-              class="press press-button inline-flex h-12 items-center justify-center rounded-lg bg-brand-500 px-6 font-bold text-ink-900 hover:bg-brand-400"
+              class="press press-button inline-flex h-12 items-center justify-center rounded-lg bg-brand-500 px-6 font-bold text-white hover:bg-brand-600"
             >
               Descargar para Android
             </a>

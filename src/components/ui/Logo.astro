@@ -1,0 +1,40 @@
+---
+/**
+ * Logo de appuntao como <img> (el SVG pesa ~12 KB: en línea se repetiría en cada página
+ * dentro del HTML; como archivo se descarga una vez y queda en caché).
+ *
+ * Ojo con los nombres de los archivos, que dicen el color del FONDO para el que sirven,
+ * no el del texto:
+ *  - logo-appuntao-blanco.svg → «puntao» en azul oscuro, para fondos BLANCOS (tone="light").
+ *  - logo-appuntao.svg        → «puntao» en blanco, para fondos OSCUROS (tone="dark").
+ *  - appuntao-isotipo.svg     → solo el cuaderno con el monograma (tone="mark").
+ *
+ * Siempre decorativo (alt=""): el enlace que lo envuelve lleva el aria-label.
+ */
+import logoOnLight from "@/assets/logo-appuntao-blanco.svg";
+import logoOnDark from "@/assets/logo-appuntao.svg";
+import isotipo from "@/assets/appuntao-isotipo.svg";
+
+export interface Props {
+  tone?: "light" | "dark" | "mark";
+  /** Alto en px para reservar el espacio (el ancho sale de la proporción del archivo). */
+  height?: number;
+  eager?: boolean;
+  class?: string;
+}
+
+const { tone = "light", height = 30, eager = false, class: className = "" } = Astro.props;
+
+const file = { light: logoOnLight, dark: logoOnDark, mark: isotipo }[tone];
+const width = Math.round((file.width / file.height) * height);
+---
+
+<img
+  src={file.src}
+  alt=""
+  width={width}
+  height={height}
+  class={className}
+  loading={eager ? "eager" : "lazy"}
+  decoding="async"
+/>

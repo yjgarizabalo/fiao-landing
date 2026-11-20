@@ -5,8 +5,8 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
 export default defineConfig({
-  site: 'https://elfiao.com',
-  // Toda la CSS va en línea: es una sola página y así no hay petición que bloquee el
+  site: 'https://appuntao.com',
+  // Toda la CSS va en línea: son pocas páginas y así no hay petición que bloquee el
   // primer render (≈8 KB comprimida).
   build: { inlineStylesheets: 'always' },
   integrations: [

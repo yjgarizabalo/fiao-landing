@@ -1,0 +1,233 @@
+---
+/**
+ * /personas — "Para personas": el modo cliente de appuntao. Quien compra fiado ve lo que
+ * debe en las tiendas que llevan su cuenta en appuntao.
+ *
+ * Mismo esqueleto que la página de negocios (héroe-cuaderno, confianza, filas de
+ * producto, pasos, FAQ y descarga) más dos secciones propias: "Una cuenta, dos modos"
+ * (el puente hacia negocios) y "Recomiéndale appuntao a tu tienda", que es lo que hace
+ * crecer esta página: sin la tienda, el cliente no tiene nada que ver.
+ */
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/sections/PageHero.astro";
+import TrustStrip from "@/components/sections/TrustStrip.astro";
+import ProductRow from "@/components/sections/ProductRow.astro";
+import Steps from "@/components/sections/Steps.astro";
+import Faq from "@/components/sections/Faq.astro";
+import DownloadCta from "@/components/sections/DownloadCta.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import PhoneFrame from "@/components/mockups/PhoneFrame.astro";
+import ClientWalletScreen from "@/components/mockups/ClientWalletScreen.astro";
+import ClientTotalCard from "@/components/mockups/ClientTotalCard.astro";
+import StoreAccountCard from "@/components/mockups/StoreAccountCard.astro";
+import ClientStatement from "@/components/mockups/ClientStatement.astro";
+import WhatsAppChat from "@/components/mockups/WhatsAppChat.astro";
+import ToastCard from "@/components/ui/ToastCard.astro";
+import Button from "@/components/ui/Button.astro";
+import IconBubble from "@/components/ui/IconBubble.astro";
+import Icon from "@/components/ui/Icon.astro";
+import Logo from "@/components/ui/Logo.astro";
+import MovementRow from "@/components/ui/MovementRow.astro";
+import { formatMoney } from "@/lib/format";
+import * as personas from "@/data/personas";
+
+const pageTitle = "appuntao para personas: mira lo que debes en tus tiendas";
+const pageDescription =
+  "Si tu tienda lleva el fiado en appuntao, ves desde tu celular cuánto debes, en qué tiendas y cada abono que has hecho. Para Android y iPhone.";
+
+const { paymentNoticeExample: notice, modes, recommend } = personas;
+const shareUrl = `https://wa.me/?text=${encodeURIComponent(recommend.message)}`;
+---
+
+<Layout
+  audience="personas"
+  fullTitle={pageTitle}
+  description={pageDescription}
+  schema={{
+    path: "/personas",
+    name: pageTitle,
+    description: pageDescription,
+    app: true,
+    audience: { type: "PeopleAudience", name: "Clientes que compran fiado en tiendas de barrio" },
+    faq: personas.faq,
+    howTo: {
+      name: personas.stepsIntro.title,
+      description: personas.stepsIntro.description ?? "",
+      steps: personas.steps,
+      tool: "Un celular Android o iPhone con la app appuntao",
+    },
+  }}
+>
+  <PageHero content={personas.hero} mockupSummary={personas.heroMockupSummary}>
+    <PhoneFrame slot="phone">
+      <ClientWalletScreen />
+    </PhoneFrame>
+    <Fragment slot="floating">
+      <div class="absolute top-[-5%] left-[-4%] w-[310px] animate-float sm:left-[-24%] lg:left-[-40%]" aria-hidden="true">
+        <div class="origin-left scale-[0.82] rounded-xl bg-surface px-3.5 shadow-lg ring-1 ring-border sm:scale-100">
+          <MovementRow kind="payment" title="Abono en efectivo" date="Tienda La Esquina · Ayer" amount={10000} />
+        </div>
+      </div>
+      <div class="absolute top-[64%] left-[-30%] hidden animate-float [animation-delay:-3s] sm:block lg:left-[-36%]" aria-hidden="true">
+        <ToastCard>Vinculado con Tienda La Esquina</ToastCard>
+      </div>
+    </Fragment>
+  </PageHero>
+
+  <TrustStrip items={personas.trust} label="Lo básico que tienes que saber de appuntao para personas" />
+
+  <section id="tu-cuenta" aria-labelledby="tu-cuenta-title" class="defer-render py-16 sm:py-24">
+    <div class="container flex flex-col gap-16 sm:gap-24">
+      <SectionHeading
+        id="tu-cuenta-title"
+        eyebrow={personas.productsIntro.eyebrow}
+        title={personas.productsIntro.title}
+        description={personas.productsIntro.description}
+      />
+
+      <ProductRow content={personas.productRows.total} tone="brand">
+        <ClientTotalCard />
+      </ProductRow>
+
+      <ProductRow content={personas.productRows.tienda} tone="neutral" reverse>
+        <StoreAccountCard withAction={false} />
+      </ProductRow>
+
+      <ProductRow content={personas.productRows.extracto} tone="brand">
+        <ClientStatement />
+      </ProductRow>
+
+      <ProductRow content={personas.productRows.pagar} tone="accent" reverse>
+        <WhatsAppChat contact={notice.business} status="toca para ver la info">
+          <p>¡Hola! Soy <strong>{notice.client}</strong> 👋</p>
+          <p class="mt-2">
+            Le escribo por mi cuenta en <strong>{notice.business}</strong>. Me aparece un saldo pendiente de
+            <strong class="tabular">{formatMoney(notice.balance)}</strong>.
+          </p>
+          <p class="mt-2">Quiero coordinar el pago, ¿cómo le queda mejor? ¡Gracias!</p>
+        </WhatsAppChat>
+      </ProductRow>
+    </div>
+  </section>
+
+  <Steps intro={personas.stepsIntro} steps={personas.steps} background="bg">
+    <div slot="step-1" class="flex w-full max-w-[280px] items-center gap-3 rounded-2xl bg-surface p-3.5 shadow-sm ring-1 ring-border">
+      <span class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] bg-white ring-1 ring-border">
+        <Logo tone="mark" height={44} class="h-11 w-11" />
+      </span>
+      <span class="flex min-w-0 flex-1 flex-col">
+        <span class="text-body font-bold text-text-strong">appuntao</span>
+        <span class="text-caption text-text-muted">Fiado sin cuaderno</span>
+      </span>
+      <span class="inline-flex h-8 items-center rounded-pill bg-brand-500 px-3.5 text-caption font-bold text-white">Instalar</span>
+    </div>
+    <div slot="step-2" class="flex w-full max-w-[280px] flex-col gap-2">
+      <div class="flex items-center gap-2.5 rounded-xl border-[1.5px] border-brand-500 bg-surface px-3.5 py-2.5">
+        <Icon name="document-text-outline" size={17} class="text-brand-500" />
+        <span class="flex flex-col leading-tight">
+          <span class="text-[11px] font-semibold text-text-muted">Cédula</span>
+          <span class="tabular text-body font-semibold text-text-strong">1.023.456.789</span>
+        </span>
+      </div>
+      <div class="inline-flex items-center gap-2 self-center rounded-pill bg-ink-900 px-3.5 py-2 text-caption font-semibold text-white shadow-md">
+        <Icon name="checkmark-circle" size={16} class="text-lime-500" />
+        Vinculado con Tienda La Esquina
+      </div>
+    </div>
+    <div slot="step-3" class="flex w-full max-w-[280px] flex-col gap-2">
+      <span class="text-center text-caption font-semibold text-text-muted">¿Cómo quieres usar appuntao?</span>
+      <div class="flex items-center gap-3 rounded-xl border border-border bg-surface px-3.5 py-2.5">
+        <IconBubble icon="storefront-outline" tone="neutral" size={32} />
+        <span class="flex-1 text-body font-semibold text-text-muted">Tendero</span>
+      </div>
+      <div class="flex items-center gap-3 rounded-xl border-[1.5px] border-brand-500 bg-surface px-3.5 py-2.5 shadow-sm">
+        <IconBubble icon="wallet-outline" size={32} />
+        <span class="flex-1 text-body font-semibold text-text-strong">Cliente</span>
+        <Icon name="checkmark-circle" size={20} class="text-brand-500" />
+      </div>
+    </div>
+  </Steps>
+
+  <!-- Una cuenta, dos modos: el interruptor de la app, y el puente hacia negocios. -->
+  <section id="dos-modos" aria-labelledby="dos-modos-title" class="defer-render py-16 sm:py-24">
+    <div class="container flex flex-col gap-10 sm:gap-12">
+      <SectionHeading id="dos-modos-title" eyebrow={modes.eyebrow} title={modes.title} description={modes.description} />
+
+      <ul class="relative grid gap-4 md:grid-cols-2 md:gap-6">
+        <li class="on-dark flex flex-col gap-5 rounded-[32px] bg-brand-500 p-7 text-white sm:p-9" data-reveal>
+          <span class="inline-flex h-14 w-14 items-center justify-center rounded-[18px] bg-white/15 text-white">
+            <Icon name={modes.items[0].icon} size={28} />
+          </span>
+          <div class="flex flex-col gap-2">
+            <span class="eyebrow text-white">Modo</span>
+            <h3 class="text-title-1 font-extrabold !text-white">{modes.items[0].label}</h3>
+            <p class="text-body-lg text-white">{modes.items[0].description}</p>
+          </div>
+          <span class="mt-auto inline-flex items-center gap-2 self-start rounded-pill bg-brand-800 px-3.5 py-1.5 text-caption font-semibold text-white">
+            <Icon name="checkmark-circle" size={15} class="text-lime-500" />
+            Estás en esta página
+          </span>
+        </li>
+
+        <li class="on-dark flex flex-col gap-5 rounded-[32px] bg-brand-800 p-7 text-white sm:p-9" data-reveal>
+          <span class="inline-flex h-14 w-14 items-center justify-center rounded-[18px] bg-lime-500 text-brand-800">
+            <Icon name={modes.items[1].icon} size={28} />
+          </span>
+          <div class="flex flex-col gap-2">
+            <span class="eyebrow text-lime-500">Modo</span>
+            <h3 class="text-title-1 font-extrabold !text-white">{modes.items[1].label}</h3>
+            <p class="text-body-lg text-white/80">{modes.items[1].description}</p>
+          </div>
+          <Button href={modes.items[1].cta.href} variant="accent" iconRight="chevron-forward" class="mt-auto self-start">
+            {modes.items[1].cta.label}
+          </Button>
+        </li>
+
+        <!-- El gesto de cambiar de modo, entre las dos tarjetas. -->
+        <span
+          class="pointer-events-none absolute top-1/2 left-1/2 hidden h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-brand-600 shadow-lg ring-4 ring-surface md:inline-flex"
+          aria-hidden="true"
+        >
+          <Icon name="swap-horizontal-outline" size={26} />
+        </span>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Recomiéndale appuntao a tu tienda: enlace de WhatsApp para compartir (sin número). -->
+  <section id="recomienda" aria-labelledby="recomienda-title" class="defer-render pb-16 sm:pb-24">
+    <div class="container">
+      <div class="grid items-center gap-10 overflow-hidden rounded-[32px] bg-lime-500 px-6 py-10 sm:px-12 sm:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:rounded-[40px] lg:px-16" data-reveal>
+        <div class="flex flex-col items-start gap-5">
+          <span class="eyebrow text-brand-800">{recommend.eyebrow}</span>
+          <h2 id="recomienda-title" class="text-section font-extrabold !text-brand-800">{recommend.title}</h2>
+          <p class="max-w-xl text-lead text-brand-800">{recommend.description}</p>
+          <a
+            href={shareUrl}
+            target="_blank"
+            rel="noopener"
+            class="press press-button inline-flex h-14 items-center gap-2.5 rounded-lg bg-brand-800 px-6 text-body-lg font-bold text-white shadow-md hover:bg-ink-900"
+          >
+            <Icon name="logo-whatsapp" size={22} />
+            {recommend.cta}
+            <span class="sr-only">(abre WhatsApp)</span>
+          </a>
+        </div>
+        <div class="mx-auto w-full max-w-[360px]" aria-hidden="true">
+          <WhatsAppChat contact="Don Pedro · Miscelánea" status="en línea">
+            <p>{recommend.message.replace(" https://appuntao.com", "")}</p>
+            <p class="mt-1.5 font-semibold text-[#027EB5]">appuntao.com</p>
+          </WhatsAppChat>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Faq intro={personas.faqIntro} items={personas.faq} />
+
+  <DownloadCta content={personas.downloadCta}>
+    <div class="rotate-[-3deg] rounded-[28px] bg-white/5 p-2 shadow-xl ring-1 ring-white/15">
+      <ClientTotalCard />
+    </div>
+  </DownloadCta>
+</Layout>

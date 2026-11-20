@@ -1,0 +1,53 @@
+---
+/**
+ * "Cómo funciona": pasos numerados, cada uno con la pieza de la app que le corresponde.
+ * Las piezas llegan por slots con nombre (`step-1`, `step-2`…), así cada página pone las
+ * suyas sin que este componente conozca su contenido. El HowTo del JSON-LD se genera con
+ * los mismos pasos (ver src/lib/structured-data.ts).
+ */
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import type { SectionIntro, Step } from "@/data/types";
+
+export interface Props {
+  id?: string;
+  intro: SectionIntro;
+  steps: Step[];
+  background?: "surface" | "bg";
+}
+
+const { id = "como-funciona", intro, steps, background = "surface" } = Astro.props;
+
+const visuals = await Promise.all(
+  steps.map((_, index) => {
+    const name = `step-${index + 1}`;
+    return Astro.slots.has(name) ? Astro.slots.render(name) : Promise.resolve("");
+  }),
+);
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class={`defer-render py-16 sm:py-24 ${background === "bg" ? "bg-bg" : ""}`}>
+  <div class="container flex flex-col gap-12 sm:gap-16">
+    <SectionHeading id={`${id}-title`} eyebrow={intro.eyebrow} title={intro.title} description={intro.description} />
+
+    <ol class="grid gap-5 md:grid-cols-3">
+      {
+        steps.map((step, index) => (
+          <li class="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface" data-reveal>
+            {visuals[index] && (
+              <div class="flex h-48 items-center justify-center bg-brand-50 px-6" aria-hidden="true">
+                <Fragment set:html={visuals[index]} />
+              </div>
+            )}
+            <div class="flex flex-col gap-2 p-6">
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-body font-extrabold text-white">
+                {index + 1}
+              </span>
+              <h3 class="mt-2 text-title-2 font-bold">{step.title}</h3>
+              <p class="text-body-lg text-text-muted">{step.description}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,37 @@
+---
+/**
+ * Tarjeta de una tienda en el modo cliente (appuntao-mobil/src/features/client/components/
+ * ClientStoreCard.tsx): burbuja de la tienda, nombre, aviso de vencimiento y lo que se
+ * debe en rojo. El vencimiento se marca en ámbar con el badge "Vencido", como en la app.
+ */
+import IconBubble from "@/components/ui/IconBubble.astro";
+import Badge from "@/components/ui/Badge.astro";
+import { formatMoney } from "@/lib/format";
+
+export interface Props {
+  name: string;
+  balance: number;
+  note: string;
+  overdue?: boolean;
+  class?: string;
+}
+
+const { name, balance, note, overdue = false, class: className = "" } = Astro.props;
+---
+
+<div class={`flex items-center gap-3 rounded-xl border border-border bg-surface px-3.5 py-3 ${className}`}>
+  <IconBubble icon="storefront-outline" tone={overdue ? "warning" : "danger"} size={40} />
+  <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+    <span class="truncate text-body font-semibold text-text">{name}</span>
+    <!-- El badge va con el aviso y no junto al nombre: en pantallas angostas el nombre
+         de la tienda es lo que más importa leer completo. -->
+    <span class="flex min-w-0 items-center gap-1.5">
+      {overdue && <Badge tone="warning" size="sm">Vencido</Badge>}
+      <span class="truncate text-caption text-text-muted">{note}</span>
+    </span>
+  </div>
+  <div class="flex flex-col items-end">
+    <span class="tabular text-money font-bold text-danger-600">{formatMoney(balance)}</span>
+    <span class="text-overline uppercase text-text-muted">debes</span>
+  </div>
+</div>

@@ -1,6 +1,6 @@
 ---
 /**
- * MovementRow — una línea del extracto de un cliente en fiao-mobil: círculo con flecha
+ * MovementRow — una línea del extracto de un cliente en appuntao-mobil: círculo con flecha
  * (↑ rojo = deuda, ↓ verde = abono), concepto, fecha y monto con signo.
  */
 import Icon from "./Icon.astro";
@@ -22,7 +22,7 @@ const isDebt = kind === "debt";
 
 <div class={`flex items-center gap-3 py-3 ${className}`}>
   <span
-    class={`inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full ${isDebt ? "bg-danger-50 text-danger-600" : "bg-brand-50 text-brand-600"}`}
+    class={`inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full ${isDebt ? "bg-danger-50 text-danger-600" : "bg-success-50 text-success-600"}`}
   >
     <Icon name={isDebt ? "arrow-up" : "arrow-down"} size={17} />
   </span>
@@ -31,7 +31,7 @@ const isDebt = kind === "debt";
     <span class="text-caption text-text-muted">{date}</span>
   </div>
   <div class="flex flex-col items-end gap-1">
-    <span class={`tabular text-money font-bold ${isDebt ? "text-danger-600" : "text-brand-text"}`}>
+    <span class={`tabular text-money font-bold ${isDebt ? "text-danger-600" : "text-success-700"}`}>
       {isDebt ? "+" : "−"}{formatMoney(amount)}
     </span>
     {status && <Badge size="sm" tone={status === "Pagada" ? "success" : "warning"}>{status}</Badge>}

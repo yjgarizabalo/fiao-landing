@@ -1,6 +1,6 @@
-# fiao — https://elfiao.com
+# appuntao — https://appuntao.com
 # El sitio es público y queremos que buscadores y asistentes de IA lo lean y lo citen.
-# Resumen pensado para asistentes: https://elfiao.com/llms.txt
+# Resumen pensado para asistentes: https://appuntao.com/llms.txt
 
 User-agent: *
 Allow: /
@@ -35,4 +35,4 @@ User-agent: MistralAI-User
 Allow: /
 Disallow: /kit
 
-Sitemap: https://elfiao.com/sitemap-index.xml
+Sitemap: https://appuntao.com/sitemap-index.xml

@@ -1,0 +1,74 @@
+---
+/**
+ * Fila de producto: el patrón "productos y servicios" de nequi.com.co (texto + imagen,
+ * alternando lados), con una pieza real de la app en vez de una foto. La pieza va sobre
+ * un panel de color redondeado; los tonos se alternan para dar ritmo a la página.
+ *
+ * El H3 lleva `id` para que el <article> lo referencie; la pieza (slot) es decorativa.
+ */
+import Button from "@/components/ui/Button.astro";
+import type { ProductRowContent } from "@/data/types";
+
+export interface Props {
+  content: ProductRowContent;
+  /** Pieza a la izquierda y texto a la derecha (en escritorio). */
+  reverse?: boolean;
+  tone?: "brand" | "accent" | "neutral" | "deep";
+}
+
+const { content, reverse = false, tone = "brand" } = Astro.props;
+
+const panelClass = {
+  brand: "bg-brand-50",
+  accent: "bg-lime-50",
+  neutral: "bg-ink-50",
+  deep: "bg-brand-800",
+}[tone];
+
+// Los CTA que llevan a la descarga abren el modal (con QR); sin JS, el enlace baja a la sección.
+const opensDownload = content.cta?.href.endsWith("#descargar") ?? false;
+---
+
+<article id={content.id} class="grid items-center gap-10 lg:grid-cols-2 lg:gap-20" aria-labelledby={`${content.id}-title`}>
+  <div class={`flex min-w-0 flex-col gap-5 ${reverse ? "lg:order-2" : ""}`} data-reveal>
+    <span class="eyebrow text-brand-text">{content.eyebrow}</span>
+    <h3 id={`${content.id}-title`} class="text-title-1 font-extrabold sm:text-display">{content.title}</h3>
+    <p class="text-lead text-text-muted">{content.description}</p>
+    <ul class="flex flex-col gap-3">
+      {
+        content.bullets.map((bullet) => (
+          <li class="flex items-start gap-3 text-body-lg">
+            <span class="mt-0.5 inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-lime-500 text-brand-800">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            </span>
+            {bullet}
+          </li>
+        ))
+      }
+    </ul>
+    {
+      content.cta && (
+        <div class="pt-2">
+          <Button
+            href={content.cta.href}
+            size="lg"
+            iconRight="chevron-forward"
+            {...(opensDownload ? { "data-open-download": "", "aria-haspopup": "dialog" as const, "aria-controls": "download-modal" } : {})}
+          >
+            {content.cta.label}
+          </Button>
+        </div>
+      )
+    }
+  </div>
+
+  <div class={`relative min-w-0 ${reverse ? "lg:order-1" : ""}`} aria-hidden="true" data-reveal>
+    <div class={`flex min-h-[340px] items-center justify-center rounded-[28px] px-3 py-8 sm:rounded-[32px] sm:px-10 sm:py-14 lg:rounded-[40px] ${panelClass}`}>
+      <div class="w-full max-w-[400px]">
+        <slot />
+      </div>
+    </div>
+  </div>
+</article>
